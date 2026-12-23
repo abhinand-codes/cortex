@@ -1,38 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Cortex
 
-## About Laravel
+A document-intelligence tool: upload documents, and Cortex builds its own semantic index so you can chat with them and get streamed answers with citations.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+- **The vector index is written from scratch.** No vector database, no vector-search crate. See [`src/search/`](src/search).
+- **Fully local, zero API cost.** Embeddings and answers come from [Ollama](https://ollama.com) running on your machine. No OpenAI or Anthropic keys are used anywhere.
+- Built on [Laravel for Rust](https://laravel.com/rust/docs/installation) with an Inertia + React + TypeScript + Tailwind frontend.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+> **Status: work in progress.** The vector index and its persistence are built and tested. The ingestion pipeline, chat endpoint and UI are next. This README only describes what exists.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## The vector index
 
-## Learning Laravel
+[`VectorIndex`](src/search/index.rs) stores embeddings and returns the top-K most similar by cosine similarity. Search is approximate, using an HNSW graph, and an exhaustive baseline ships alongside it so the two can be checked against each other.
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+### Why HNSW and not IVF
 
-## Contributing
+| | IVF (inverted file) | HNSW (what Cortex uses) |
+| --- | --- | --- |
+| Idea | k-means clusters; scan only the nearest few | layered proximity graph; walk greedily toward the query |
+| Needs training | yes, a clustering pass | no |
+| Incremental inserts | clusters drift as data arrives, periodic re-clustering | native, one document at a time |
+| Tuning | number of clusters probed, retuned as the corpus grows | one beam-width knob, `ef_search` |
+| Cost | small and simple | more code, more memory (neighbour lists per vector) |
 
-We welcome bug reports and feature ideas as [issues](https://github.com/laravel/rust/issues). This repository doesn't accept pull requests from outside contributors. Instead, once the Laravel team approves an issue, an agent makes the change and opens the pull request. To learn what makes a good issue and what happens after you open one, check out the [contribution guide](CONTRIBUTING.md).
+Cortex ingests documents continuously and has no offline "train" phase, so HNSW fits. The price is that search is approximate, which is why the correctness tests below exist.
 
-## Code of Conduct
+### Design notes
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- Vectors are normalised once on insert, so cosine similarity is a plain dot product at query time.
+- Neighbour selection uses the diversity heuristic from the HNSW paper rather than "closest M", which keeps links spread across directions.
+- A chunk's layer comes from a hash of its id, not a running RNG. The same chunk always lands on the same layer, so rebuilding the index from stored vectors on boot is reproducible.
+- No dependencies were added for any of this: the graph, the heaps and the hashing are all in [`src/search/index.rs`](src/search/index.rs).
 
-## Security Vulnerabilities
+### Persistence
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+Embeddings are stored in SQLite as little-endian `f32` blobs on the `chunks` table ([`codec.rs`](src/search/codec.rs)). On boot the index is rebuilt from those rows, and the same `sync()` call pulls in chunks added later.
+
+The web server and the queue worker are separate processes, so the worker can't insert into the server's memory. The worker writes embeddings to SQLite and the server syncs from there. Rebuilding the graph costs time proportional to corpus size, which is fine at local scale; serialising the graph itself would be the next step if it ever isn't.
+
+### Correctness: tested against brute force
+
+The tests in [`tests/vector_index.rs`](tests/vector_index.rs) compare the index to an independent reference that shares no code with it: f64 arithmetic on raw, un-normalised vectors using the textbook formula `a·b / (|a||b|)`.
+
+| Test | What it proves |
+| --- | --- |
+| hand-worked 2-D example | ranks by angle, not magnitude; scores match numbers worked out by hand |
+| indexed vs brute force, 300 vectors, 40 queries | the exact same top-10, in the same order |
+| exact scan vs reference | the baseline itself is right |
+| recall at scale, 1,500 vectors, 100 queries, default settings | **recall@10 = 0.981** |
+| insertion order | different insertion orders give the same exact answer |
+| incremental insert | a chunk added later is immediately searchable |
+| bad input | wrong dimension, zero vector, NaN and duplicate ids are rejected |
+
+The tests were also mutation-checked: skipping normalisation fails 5 of 8, and shrinking the search beam to 1 collapses recall to 0.083 and fails 3. The suite catches both a wrong score and a broken graph.
+
+```sh
+cargo test --test vector_index --test search_persistence
+```
+
+## Running it
+
+Requires Rust 1.99+, Node.js, and the [Laravel CLI](https://laravel.com/rust/docs/installation).
+
+```sh
+laravel migrate   # SQLite, created on first run
+laravel dev       # app on :8000, queue worker, and Vite
+```
+
+Ollama and the two models (`nomic-embed-text` for embeddings, `llama3.2` for answers) are needed once ingestion and chat land.
 
 ## License
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT, see [LICENSE.md](LICENSE.md).
