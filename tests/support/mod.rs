@@ -3,6 +3,7 @@
 //! Shared by the ingestion and upload tests.
 
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use app::services::{EMBEDDING_DIMENSIONS, Embedder};
 use async_trait::async_trait;
@@ -14,11 +15,16 @@ pub struct ScriptedEmbedder {
     pub fail_when_batch_contains: Mutex<Option<String>>,
     pub embedded: Mutex<Vec<String>>,
     pub failed_calls: Mutex<usize>,
+    pub ollama_down: AtomicBool,
 }
 
 impl ScriptedEmbedder {
     pub fn fail_on(&self, marker: &str) {
         *self.fail_when_batch_contains.lock().unwrap() = Some(marker.to_string());
+    }
+
+    pub fn go_offline(&self) {
+        self.ollama_down.store(true, Ordering::SeqCst);
     }
 
     pub fn heal(&self) {
@@ -67,6 +73,10 @@ impl Embedder for ScriptedEmbedder {
     }
 
     async fn embed_query(&self, text: &str) -> laravel::Result<Vec<f32>> {
+        if self.ollama_down.load(Ordering::SeqCst) {
+            return Err(laravel::Error::msg("connection refused"));
+        }
+
         Ok(Self::vector(text))
     }
 }

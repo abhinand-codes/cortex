@@ -2,10 +2,12 @@ use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 use serde_json::json;
 
-use crate::http::handlers::documents;
+use crate::http::handlers::{chat, documents};
 
 pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
+
+    route.post("/chat", chat::store);
 
     route.get("/documents", documents::index);
     route.get("/documents/{document}", documents::show);

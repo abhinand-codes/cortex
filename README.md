@@ -6,7 +6,7 @@ A document-intelligence tool: upload documents, and Cortex builds its own semant
 - **Fully local, zero API cost.** Embeddings and answers come from [Ollama](https://ollama.com) running on your machine. No OpenAI or Anthropic keys are used anywhere.
 - Built on [Laravel for Rust](https://laravel.com/rust/docs/installation) with an Inertia + React + TypeScript + Tailwind frontend.
 
-> **Status: work in progress.** The vector index, its persistence and the ingestion pipeline are built and tested. The chat endpoint and UI are next. This README only describes what exists.
+> **Status: work in progress.** The vector index, ingestion pipeline and streaming chat endpoint are built and tested. The UI is next. This README only describes what exists.
 
 ## The vector index
 
@@ -93,6 +93,40 @@ About 1,000 bytes (roughly 250 tokens) with 200 bytes (20%) of overlap. Small en
 `status` moves through `queued`, `extracting`, `chunking`, `embedding`, `indexing`, `ready` (or `failed`, with `error`). Uploads are limited to 50 MB, validated by extension, and PDFs are also checked by their content, so a text file renamed to `.pdf` is refused.
 
 There are no accounts: Cortex is a single-user local tool, the server binds to `127.0.0.1`, and anyone who can reach it can upload. Don't expose it to a network as is.
+
+## Chat
+
+`POST /api/chat` with `{ "question": "...", "history": [{ "role": "user" | "assistant", "content": "..." }] }` (history optional, last 6 turns used). The reply is a server-sent event stream:
+
+| Event | Payload |
+| --- | --- |
+| `sources` | the retrieved chunks, numbered: `n`, `document_name`, `position`, `start_offset`, `end_offset`, `score`, `content`. Sent **before** the first token |
+| `token` | `{ "delta": "..." }`, one per piece of the answer |
+| `done` | `{ "total_tokens": n }` |
+| `error` | `{ "message": "..." }` if generation fails after the stream has started |
+
+A problem before the stream starts, such as Ollama not running, is a plain `503` with a message, so a client can show a real error state.
+
+**How an answer is made.** The question is embedded (with the `search_query:` prefix), the index returns its nearest chunks, chunks scoring under 0.40 cosine similarity are dropped, and the top five go to `llama3.2` as numbered sources with instructions to answer only from them and cite `[n]`. If nothing clears the threshold, Cortex says it couldn't find anything relevant and **does not call the model at all**. Chunks of deleted documents are filtered out even while the in-memory index still holds them.
+
+### Why SSE and not WebSockets
+
+The stream is one-way (server to browser) and belongs to a single request. SSE needs no extra infrastructure; WebSockets through Reverb would add a socket server and channel auth for no benefit here. It also fits the framework's AI SDK, which streams over SSE natively and cancels the upstream Ollama request the moment the browser disconnects. The client reads it with `fetch`, not `EventSource`, because the question is a `POST`.
+
+### Measured on this machine
+
+CPU only (integrated graphics), `llama3.2` 3B, five 1,000-byte chunks as context:
+
+- sources appear in **under 1 s**
+- first token after **about 14 s**, with the model already warm. That is prompt processing of roughly 1,400 tokens on a CPU, not model loading
+- then about 12 tokens/s
+
+Fewer chunks would be faster and would cost recall. A GPU would change this completely.
+
+### Known limits
+
+- A 3B model follows "cite your sources" most of the time but not always, and sometimes paraphrases badly. Every retrieved source is returned in the `sources` event whether or not the model cites it, so a reader can always check.
+- Retrieval uses only the latest question, so a follow-up like "and the second one?" retrieves poorly. History is passed to the model, but not used for search.
 
 ## Running it
 
