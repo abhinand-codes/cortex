@@ -6,7 +6,7 @@ A document-intelligence tool: upload documents, and Cortex builds its own semant
 - **Fully local, zero API cost.** Embeddings and answers come from [Ollama](https://ollama.com) running on your machine. No OpenAI or Anthropic keys are used anywhere.
 - Built on [Laravel for Rust](https://laravel.com/rust/docs/installation) with an Inertia + React + TypeScript + Tailwind frontend.
 
-> **Status: work in progress.** The vector index and its persistence are built and tested. The ingestion pipeline, chat endpoint and UI are next. This README only describes what exists.
+> **Status: work in progress.** The vector index, its persistence and the ingestion pipeline are built and tested. The chat endpoint and UI are next. This README only describes what exists.
 
 ## The vector index
 
@@ -56,6 +56,43 @@ The tests were also mutation-checked: skipping normalisation fails 5 of 8, and s
 ```sh
 cargo test --test vector_index --test search_persistence
 ```
+
+## Ingestion pipeline
+
+Uploading a `.txt`, `.md` or `.pdf` starts a durable [workflow](https://laravel.com/rust/docs/workflows) (`documents.ingest`) on the queue worker. Each stage is a named step whose result is recorded:
+
+| Step | What it does |
+| --- | --- |
+| `extract` | text from the file; PDFs go through [`pdf-extract`](https://crates.io/crates/pdf-extract), run off the async threads so a malformed PDF can't take the worker down |
+| `chunk` | overlapping chunks with byte offsets |
+| `embed 0`, `embed 1`, ... | **one step per batch of 8 chunks**, embedded with `nomic-embed-text` on local Ollama |
+| `index` | verifies every chunk has a vector; the server's index then syncs from SQLite |
+| `ready` | marks the document ready |
+
+**Resumable by construction.** A step that has a recorded result is never run again. If `embed 5` fails, steps `embed 0` to `embed 4` stay recorded, the failing step retries with backoff (4 tries), and once it succeeds the run carries on from there. At most one batch of work can be lost, never the whole file. If a step runs out of retries the document is marked `failed` with the reason, and `laravel workflow:retry <id>` resumes it from the failing step. Steps are also idempotent: the embed step only touches chunks that have no vector yet, so a step that crashed after working but before recording is safe to run again.
+
+This is covered by a test that makes the embedder fail partway through a 40-paragraph document, then asserts that earlier batches ran exactly once and that no chunk was ever embedded twice. Embedding the whole file in a single step makes that test fail.
+
+### Chunking
+
+About 1,000 bytes (roughly 250 tokens) with 200 bytes (20%) of overlap. Small enough that a chunk is about one idea, so its embedding is specific; large enough to carry the context an answer needs; and several chunks fit in `llama3.2`'s prompt with room to spare. The overlap means a fact that straddles a boundary lands whole in at least one chunk. Chunks end on the last paragraph break in their window, else the last sentence end, else the last space, so they rarely cut a sentence or word. See [`chunker.rs`](src/ingestion/chunker.rs).
+
+### Embeddings
+
+`nomic-embed-text` expects a task prefix on every input (`search_document: ` for chunks, `search_query: ` for questions) and quality drops without it, so Cortex adds them. Embedding goes through Laravel's AI SDK with the provider pinned to `ollama`, which calls Ollama's OpenAI-compatible `/v1/embeddings` endpoint. That is the same local server and model as the older `/api/embeddings` endpoint. The embedder sits behind a trait so tests can swap in one that fails on cue.
+
+### API
+
+| | |
+| --- | --- |
+| `POST /api/documents` | multipart upload, field `file`; `201` with the document |
+| `GET /api/documents` | all documents, newest first, with `status`, `chunk_count`, `embedded_count` |
+| `GET /api/documents/{id}` | one document, for progress polling |
+| `DELETE /api/documents/{id}` | removes the document, its chunks and its stored file |
+
+`status` moves through `queued`, `extracting`, `chunking`, `embedding`, `indexing`, `ready` (or `failed`, with `error`). Uploads are limited to 50 MB, validated by extension, and PDFs are also checked by their content, so a text file renamed to `.pdf` is refused.
+
+There are no accounts: Cortex is a single-user local tool, the server binds to `127.0.0.1`, and anyone who can reach it can upload. Don't expose it to a network as is.
 
 ## Running it
 

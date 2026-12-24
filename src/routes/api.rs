@@ -1,6 +1,16 @@
+use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 use serde_json::json;
 
+use crate::http::handlers::documents;
+
 pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
+
+    route.get("/documents", documents::index);
+    route.get("/documents/{document}", documents::show);
+    route.delete("/documents/{document}", documents::destroy);
+    route
+        .post("/documents", documents::store)
+        .middleware(LimitUploads::megabytes(50));
 }
