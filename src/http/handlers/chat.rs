@@ -1,11 +1,14 @@
 use futures_util::StreamExt;
 use laravel::ai::{Agent, Event as AiEvent, Message};
+use laravel::config::Section;
 use laravel::http::sse::{Event, EventStream};
+use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use serde_json::json;
 
 use crate::actions::retrieval;
 use crate::ai::agents::Answerer;
+use crate::config::ollama::Ollama;
 use crate::services::{Embedder, SearchIndex};
 
 const MAX_HISTORY_TURNS: usize = 6;
@@ -26,6 +29,10 @@ pub struct Turn {
     role: String,
     #[validate(required, max_length(20000))]
     content: String,
+}
+
+pub async fn show(config: Section<Ollama>) -> Page {
+    inertia::render("Chat", props! { chatModel => config.chat_model.clone() })
 }
 
 /// Answers a question from the indexed documents as a server-sent event stream:

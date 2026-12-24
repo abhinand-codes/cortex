@@ -1,3 +1,4 @@
 pub mod chat;
 pub mod documents;
-pub mod welcome;
+pub mod library;
+pub mod status;

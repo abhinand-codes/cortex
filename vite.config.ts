@@ -2,6 +2,7 @@ import inertia from '@inertiajs/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig(({ isSsrBuild }) => ({
@@ -25,6 +26,9 @@ export default defineConfig(({ isSsrBuild }) => ({
         react(),
         tailwindcss(),
     ]),
+    resolve: {
+        alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) },
+    },
     ssr: isSsrBuild ? { noExternal: true } : undefined,
     server: {
         host: 'localhost',

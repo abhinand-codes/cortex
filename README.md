@@ -6,7 +6,7 @@ A document-intelligence tool: upload documents, and Cortex builds its own semant
 - **Fully local, zero API cost.** Embeddings and answers come from [Ollama](https://ollama.com) running on your machine. No OpenAI or Anthropic keys are used anywhere.
 - Built on [Laravel for Rust](https://laravel.com/rust/docs/installation) with an Inertia + React + TypeScript + Tailwind frontend.
 
-> **Status: work in progress.** The vector index, ingestion pipeline and streaming chat endpoint are built and tested. The UI is next. This README only describes what exists.
+> **Status: work in progress.** The vector index, ingestion pipeline, streaming chat and UI are built and tested. This README only describes what exists.
 
 ## The vector index
 
@@ -127,6 +127,25 @@ Fewer chunks would be faster and would cost recall. A GPU would change this comp
 
 - A 3B model follows "cite your sources" most of the time but not always, and sometimes paraphrases badly. Every retrieved source is returned in the `sources` event whether or not the model cites it, so a reader can always check.
 - Retrieval uses only the latest question, so a follow-up like "and the second one?" retrieves poorly. History is passed to the model, but not used for search.
+
+## The interface
+
+Two views, Inertia + React + TypeScript + Tailwind v4: **Ask** (chat) and **Library** (upload).
+
+**Visual identity: a research notebook that turns into an instrument panel at night.** It is a developer tool for people who read, so answers are set like prose and the machinery is set like instrument labels. Newsreader (serif) for reading, IBM Plex Mono for anything that is data, Instrument Sans for controls. Warm paper and ink by day, graphite-green and bone by night, hairline rules instead of cards and shadows, and a single amber signal colour reserved for what is live or cited. Fonts are bundled, so the page never calls out to a CDN. The palette was contrast-checked for both themes: every text pair clears WCAG AA (4.5:1) and control edges clear 3:1.
+
+- **The pipeline is shown, not faked.** Each document row has a ruler with a tick per stage (upload, extract, chunk, embed, index, ready). Upload progress comes from the browser, everything after from the document's real `status`, `chunk_count` and `embedded_count`, so while a document ingests you watch `24/95` climb as the worker embeds batches.
+- **Answers stream token by token** over SSE. Sources appear first, then a status line says what the model is doing ("Found 5 passages in 1 document. llama3.2 is reading them · 8.4s") and shows skeleton lines until the first token, which on a CPU can take a while.
+- **Citations are checkable.** `[n]` in an answer is a button: hover highlights its passage and click opens it in full, in a side panel on wide screens and a bottom sheet on phones. Sources the model retrieved but did not cite are dimmed, a citation to a source that was never retrieved is struck through, and if the model cites nothing the page says so.
+- **Real states, not spinners.** Loading skeletons, an empty library, an empty chat, per-file upload errors, a failed ingestion with its reason, a load error with retry, Ollama not running or a model not pulled (with the exact command that fixes it), and a failure mid-answer with "Ask again".
+- **Responsive by redesign.** Below 1024px the sidebar becomes a top bar and bottom tabs, the source panel becomes a bottom sheet, drag-and-drop gains a "Choose files" button, and the composer stays pinned above the tab bar.
+- **Dark mode** is its own palette, not inverted colours, and follows the system until you toggle it.
+
+```sh
+npm run check        # lint + format, warnings are errors
+npm run types:check
+npm test             # frontend unit tests (answer parser, SSE reader)
+```
 
 ## Running it
 

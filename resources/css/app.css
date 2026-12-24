@@ -6,9 +6,258 @@
 @source not '../../storage';
 @source not '../../target';
 
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+/*
+ * Visual identity: a research notebook that turns into an instrument panel at night.
+ * Warm paper and ink by day, graphite-green and bone by night, with one signal colour
+ * (amber) reserved for what is live or cited. Serif for reading, mono for anything that is
+ * data, hairline rules instead of cards and shadows. This is a developer tool for people who
+ * read, so the answers are set like prose and the machinery is set like instrument labels.
+ * Every text pair below clears WCAG AA (4.5:1) in both themes, and control edges clear 3:1.
+ */
+
+:root,
+:root[data-theme='light'] {
+    color-scheme: light;
+    --paper: #f3efe4;
+    --sheet: #faf8f1;
+    --sunk: #e9e4d4;
+    --rule: #cfc8b3;
+    --edge: #847d68;
+    --ink: #1c1f1b;
+    --ink-2: #474c44;
+    --ink-3: #5f645a;
+    --signal: #8a5200;
+    --signal-fill: #e9a52b;
+    --on-signal: #1e1606;
+    --signal-wash: #f1e1bd;
+    --ok: #17624f;
+    --bad: #a82e19;
+    --bad-wash: #f3d9d1;
+    --scrim: rgb(28 31 27 / 0.45);
+    --dots: rgb(28 31 27 / 0.1);
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --paper: #0d100e;
+    --sheet: #141815;
+    --sunk: #0a0c0b;
+    --rule: #2b332d;
+    --edge: #5b675e;
+    --ink: #e9e5d8;
+    --ink-2: #b6baae;
+    --ink-3: #8c9288;
+    --signal: #f2b544;
+    --signal-fill: #f2b544;
+    --on-signal: #1a1405;
+    --signal-wash: #2a2210;
+    --ok: #6acbaf;
+    --bad: #f27c65;
+    --bad-wash: #2e1913;
+    --scrim: rgb(0 0 0 / 0.6);
+    --dots: rgb(233 229 216 / 0.07);
+}
+
+@theme inline {
+    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+    --color-paper: var(--paper);
+    --color-sheet: var(--sheet);
+    --color-sunk: var(--sunk);
+    --color-rule: var(--rule);
+    --color-edge: var(--edge);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-ink-3: var(--ink-3);
+    --color-signal: var(--signal);
+    --color-signal-fill: var(--signal-fill);
+    --color-on-signal: var(--on-signal);
+    --color-signal-wash: var(--signal-wash);
+    --color-ok: var(--ok);
+    --color-bad: var(--bad);
+    --color-bad-wash: var(--bad-wash);
+
+    --radius-sm: 2px;
+    --radius-md: 3px;
+}
+
+@layer base {
+    html {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100dvh;
+        overflow-wrap: anywhere;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    ::selection {
+        background: var(--signal-fill);
+        color: var(--on-signal);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--signal);
+        outline-offset: 2px;
+    }
+
+    button,
+    [role='button'],
+    a {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+}
+
+@layer components {
+    /* Small caps instrument label: the voice of the machinery. */
+    .label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-3);
+    }
+
+    /* Graph paper: a faint dot grid under the working area, hinting at embedding space. */
+    .dot-grid {
+        background-image: radial-gradient(var(--dots) 1px, transparent 1px);
+        background-size: 22px 22px;
+        background-position: -1px -1px;
+    }
+
+    /* The pipeline gauge: a ruler with a tick per stage. */
+    .gauge-fill {
+        background: var(--signal-fill);
+    }
+
+    .gauge-working {
+        background-image: repeating-linear-gradient(
+            -45deg,
+            var(--signal-fill) 0 6px,
+            color-mix(in srgb, var(--signal-fill) 55%, var(--sunk)) 6px 12px
+        );
+        background-size: 17px 17px;
+        animation: gauge-march 0.9s linear infinite;
+    }
+
+    /* The block caret at the end of text that is still being written. */
+    .caret::after {
+        content: '';
+        display: inline-block;
+        width: 0.55em;
+        height: 1.05em;
+        margin-left: 2px;
+        vertical-align: -0.15em;
+        background: var(--signal-fill);
+        animation: caret-blink 1.05s steps(1) infinite;
+    }
+
+    .skeleton {
+        background: linear-gradient(
+            90deg,
+            var(--sunk) 0%,
+            color-mix(in srgb, var(--sunk) 55%, var(--sheet)) 50%,
+            var(--sunk) 100%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.6s ease-in-out infinite;
+    }
+
+    /* Corner ticks, like registration marks on a print proof. */
+    .ticks {
+        --tick: 10px;
+        background:
+            linear-gradient(var(--edge), var(--edge)) top left / var(--tick) 1px,
+            linear-gradient(var(--edge), var(--edge)) top left / 1px var(--tick),
+            linear-gradient(var(--edge), var(--edge)) top right / var(--tick) 1px,
+            linear-gradient(var(--edge), var(--edge)) top right / 1px var(--tick),
+            linear-gradient(var(--edge), var(--edge)) bottom left / var(--tick) 1px,
+            linear-gradient(var(--edge), var(--edge)) bottom left / 1px var(--tick),
+            linear-gradient(var(--edge), var(--edge)) bottom right / var(--tick) 1px,
+            linear-gradient(var(--edge), var(--edge)) bottom right / 1px var(--tick);
+        background-repeat: no-repeat;
+    }
+
+    .scroll-quiet {
+        scrollbar-width: thin;
+        scrollbar-color: var(--edge) transparent;
+    }
+}
+
+@keyframes gauge-march {
+    to {
+        background-position: 17px 0;
+    }
+}
+
+@keyframes caret-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes sheet-up {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: none;
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+
+    .gauge-working {
+        animation: none;
+    }
+
+    .caret::after {
+        animation: none;
+    }
 }
