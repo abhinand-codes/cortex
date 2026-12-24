@@ -55,10 +55,34 @@ async fn extract_pdf(bytes: Vec<u8>) -> laravel::Result<String> {
     .map_err(|error| laravel::Error::msg(format!("PDF extraction was interrupted: {error}")))?;
 
     match parsed {
-        Ok(Ok(text)) => Ok(text),
+        Ok(Ok(text)) => Ok(clean_pdf(&text)),
         Ok(Err(error)) => Err(laravel::Error::msg(format!("Could not read this PDF: {error}"))),
         Err(_) => Err(laravel::Error::msg("Could not read this PDF: it is malformed.")),
     }
+}
+
+/// PDF text comes out with typesetting left in: words broken across lines with a hyphen
+/// ("dan-\ngers") and U+FFFD where the PDF used a glyph with no Unicode mapping, usually a dash
+/// or a dotted leader. Left alone, the hyphenation splits words into fragments that embed badly.
+fn clean_pdf(text: &str) -> String {
+    let text = text.replace('\u{fffd}', " ");
+    let mut lines = text.lines().peekable();
+    let mut out = String::with_capacity(text.len());
+
+    while let Some(line) = lines.next() {
+        let broken_word = line.ends_with('-')
+            && line[..line.len() - 1].ends_with(char::is_alphabetic)
+            && lines.peek().is_some_and(|next| next.starts_with(char::is_lowercase));
+
+        if broken_word {
+            out.push_str(&line[..line.len() - 1]);
+        } else {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+
+    out
 }
 
 /// Unix newlines, no BOM, no runs of blank lines. Chunk offsets refer to this text.
@@ -105,5 +129,29 @@ mod tests {
         assert_eq!(Kind::from_extension("PDF"), Some(Kind::Pdf));
         assert_eq!(Kind::from_extension("markdown"), Some(Kind::Md));
         assert_eq!(Kind::from_extension("docx"), None);
+    }
+
+    #[test]
+    fn rejoins_words_broken_across_lines_by_a_hyphen() {
+        assert_eq!(
+            clean_pdf("the dan-\ngers of Con-\ngress\n"),
+            "the dangers of Congress\n"
+        );
+    }
+
+    #[test]
+    fn keeps_hyphens_that_are_really_hyphens() {
+        // A capital after the break, a hyphen after a digit and a spaced dash are not broken words.
+        assert_eq!(clean_pdf("Anglo-\nSaxon\n"), "Anglo-\nSaxon\n");
+        assert_eq!(clean_pdf("1997-\nabc\n"), "1997-\nabc\n");
+        assert_eq!(clean_pdf("a - \nb\n"), "a - \nb\n");
+    }
+
+    #[test]
+    fn replaces_unmapped_glyphs_with_a_space() {
+        assert_eq!(
+            clean_pdf("1997.\u{fffd}Referred to 105\u{fffd}10\n"),
+            "1997. Referred to 105 10\n"
+        );
     }
 }
