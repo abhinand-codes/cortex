@@ -1,0 +1,381 @@
+[
+  {
+    "case": "How many kits are in an average red fox litter?",
+    "verdict": {
+      "retrieval": "PASS",
+      "rank": 1,
+      "answer": "PASS",
+      "citations": "PASS",
+      "cited": [
+        1
+      ],
+      "pointing": [
+        1
+      ]
+    },
+    "sources": [
+      {
+        "n": 1,
+        "chunk_id": 41,
+        "document_id": 2,
+        "document_name": "Red fox (Wikipedia).txt",
+        "position": 34,
+        "start_offset": 22535,
+        "end_offset": 23516,
+        "score": 0.76283115,
+        "content": "during which dogs mate with several vixens for several days, often in burrows.  The dog's bulbus glandis enlarges during copulation, forming a copulatory tie which may last for more than one hour. The gestation period lasts 49\u201358 days. Though foxes are largely monogamous, DNA evidence from one population indicated large levels of polygyny, incest and mixed paternity litters. Subordinate vixens may become pregnant, but usually fail to whelp, or have their kits killed post-partum by either the dominant vixen or other subordinate vixens.\nThe average litter size consists of four to six kits, though litters of up to 13 kits have been reported. Large litters are typical in areas where red fox mortality is high. Kits are born blind, deaf and toothless, with dark brown fluffy fur. At birth, they weigh 56\u2013110 g (2.0\u20133.9 oz) and measure 14.5 cm (5.7 in) in body length and 7.5 cm (3.0 in) in tail length. At birth, they are short-legged, large-headed and have broad chests."
+      },
+      {
+        "n": 2,
+        "chunk_id": 46,
+        "document_id": 2,
+        "document_name": "Red fox (Wikipedia).txt",
+        "position": 39,
+        "start_offset": 26156,
+        "end_offset": 26937,
+        "score": 0.7349087,
+        "content": "depth of the burrow ranges from 0.5\u20132.5 m (1 ft 8 in \u2013 8 ft 2 in), rarely extending to groundwater. The main passage can reach 17 m (56 ft) in length, standing an average of 5\u20137 m (16\u201323 ft). In spring, red foxes clear their dens of excess soil by making rapid movements with their forepaws and hind legs. They throw the discarded soil up to 2 m (6 ft 7 in) from the burrow. Once the kits are born, the discarded debris is trampled to form an area where the kits can play and receive food. They may share their dens with woodchucks or badgers. Unlike badgers, which fastidiously clean their earths and defecate in latrines, red foxes habitually leave pieces of prey around their dens. The average sleep time of a captive red fox is 9.8 hours per day.\n\n=== Communication ==="
+      },
+      {
+        "n": 3,
+        "chunk_id": 87,
+        "document_id": 2,
+        "document_name": "Red fox (Wikipedia).txt",
+        "position": 80,
+        "start_offset": 53051,
+        "end_offset": 54019,
+        "score": 0.7235345,
+        "content": "In Ireland, they are now common in suburban Dublin. In Australia, red foxes were recorded in Melbourne as early as the 1930s, while in Zurich, Switzerland, they only started appearing in the 1980s.\nUrban red foxes are most common in residential suburbs consisting of privately owned, low-density housing. They are rare in areas where industry, commerce or council-rented houses predominate. In these latter areas, the distribution is of a lower average density because they rely less on human resources; the home range of these red foxes average from 80\u201390 ha (0.80\u20130.90 km2), whereas those in more residential areas average from 25\u201340 ha (0.25\u20130.40 km2).\nIn the UK, it is estimated that the number of urban red foxes rose from 33,000 in 1995 to 150,000 in 2017. Urban red foxes may scavenge food from litter bins and bin bags: research in 2025 suggests that human-generated food makes up 35% of the urban red fox diet, compared to just 6% for rural red foxes."
+      },
+      {
+        "n": 4,
+        "chunk_id": 79,
+        "document_id": 2,
+        "document_name": "Red fox (Wikipedia).txt",
+        "position": 72,
+        "start_offset": 47808,
+        "end_offset": 48630,
+        "score": 0.71905327,
+        "content": "by the total number of red fox pelts used for trimming purposes. The silver colour morph is the most valued by furriers, followed by the cross colour morph and the red colour morph, respectively. In the early 1900s, over 1,000 American red fox skins were imported to Great Britain annually, while 500,000 were exported annually from Germany and Russia. The total worldwide trade of wild red foxes in 1985\u20131986 was 1,543,995 pelts. Red foxes amounted to 45% of U.S. wild-caught pelts worth $50 million. Pelt prices are increasing, with 2012 North American wholesale auction prices averaging $39 and 2013 prices averaging $65.78.\nRed foxes in North America, particularly those in northern Alaska, are highly valued for their fur. They have guard hairs with a silky texture that allows unrestricted mobility after dressing."
+      },
+      {
+        "n": 5,
+        "chunk_id": 83,
+        "document_id": 2,
+        "document_name": "Red fox (Wikipedia).txt",
+        "position": 76,
+        "start_offset": 50230,
+        "end_offset": 51117,
+        "score": 0.7076388,
+        "content": "domestic cats usually involve kittens. While most red foxes do not prey on domestic cats, some may do so and may treat them more as competitors rather than food.\n\n=== Taming and domestication ===\n\nIn their unmodified wild state, red foxes are generally unsuitable as pets. Many supposedly abandoned kits are adopted by well-meaning people in spring, although it is unlikely that vixens would abandon their young. Actual orphans are rare, and those that are adopted are probably just kits that have strayed from their dens. Kits require almost constant supervision; when still suckling, they require milk at four-hour intervals day and night. Once weaned, they may become destructive to leather objects, furniture and electric cables. Though generally friendly toward people when young, captive red foxes become fearful of humans, save for their handlers, once they reach 10 weeks of age."
+      }
+    ],
+    "answer": "According to source [1], the average litter size consists of four to six kits.",
+    "first_token": 18.894981145858765,
+    "total": 20.242743253707886,
+    "tokens": 1342
+  },
+  {
+    "case": "When do neap tides result?",
+    "verdict": {
+      "retrieval": "PASS",
+      "rank": 3,
+      "answer": "PASS",
+      "citations": "PARTIAL",
+      "cited": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "pointing": [
+        3
+      ]
+    },
+    "sources": [
+      {
+        "n": 1,
+        "chunk_id": 100,
+        "document_id": 3,
+        "document_name": "Tide (Wikipedia).txt",
+        "position": 5,
+        "start_offset": 3370,
+        "end_offset": 4213,
+        "score": 0.780764,
+        "content": "the Moon is at first quarter or third quarter, the Sun and Moon are separated by 90\u00b0 when viewed from the Earth (in quadrature), and the solar tidal force partially cancels the Moon's tidal force. At these points in the lunar cycle, the tide's range is at its minimum; this is called the neap tide, or neaps. \"Neap\" is an Anglo-Saxon word meaning \"without the power\".\nNeap tides are sometimes referred to as quadrature tides.\nSpring tides result in high waters that are higher than average, low waters that are lower than average, \"slack water\" time that is shorter than average, and stronger tidal currents than average. Neaps result in milder tidal conditions. There is about a seven-day interval between springs and neaps.\n\n=== Reference levels ===\n\nThe following reference tide levels can be defined, from the highest level to the lowest:"
+      },
+      {
+        "n": 2,
+        "chunk_id": 101,
+        "document_id": 3,
+        "document_name": "Tide (Wikipedia).txt",
+        "position": 6,
+        "start_offset": 4016,
+        "end_offset": 4971,
+        "score": 0.768391,
+        "content": "tidal conditions. There is about a seven-day interval between springs and neaps.\n\n=== Reference levels ===\n\nThe following reference tide levels can be defined, from the highest level to the lowest:\n\nHighest astronomical tide (HAT) \u2013 The highest tide that can be predicted to occur. Note that meteorological conditions may add extra height to the HAT.\nMean high water springs (MHWS) \u2013 The average of the two high tides on the days of spring tides.\nMean high water neaps (MHWN) \u2013 The average of the two high tides on the days of neap tides.\nMean sea level (MSL) \u2013 This is the average sea level. The MSL is constant for any location over a long period.\nMean low water neaps (MLWN) \u2013 The average of the two low tides on the days of neap tides.\nMean low water springs (MLWS) \u2013 The average of the two low tides on the days of spring tides.\nLowest astronomical tide (LAT) \u2013 The lowest tide which can be predicted to occur.\n\n== Tidal constituents =="
+      },
+      {
+        "n": 3,
+        "chunk_id": 165,
+        "document_id": 3,
+        "document_name": "Tide (Wikipedia).txt",
+        "position": 70,
+        "start_offset": 45147,
+        "end_offset": 45659,
+        "score": 0.75987214,
+        "content": "the two main influences combine to produce spring tides; when the two forces are opposing each other as when the angle Moon\u2013Earth\u2013Sun is close to ninety degrees, neap tides result. As the Moon moves around its orbit it changes from north of the Equator to south of the Equator. The alternation in high tide heights becomes smaller, until they are the same (at the lunar equinox, the Moon is above the Equator), then redevelop but with the other polarity, waxing to a maximum difference and then waning again."
+      },
+      {
+        "n": 4,
+        "chunk_id": 164,
+        "document_id": 3,
+        "document_name": "Tide (Wikipedia).txt",
+        "position": 69,
+        "start_offset": 44373,
+        "end_offset": 45331,
+        "score": 0.72969246,
+        "content": "of the coastline and near-shore bathymetry (see Timing).\nTables provide predictions, the actual time and height of the tide is affected by wind and atmospheric pressure.\n\n=== Example calculation ===\n\nBecause the Moon is moving in its orbit around the Earth and in the same sense as the Earth's rotation, a point on the Earth must rotate slightly further to catch up so that the time between semi-diurnal tides is not twelve but 12.4206 hours\u2014a bit over twenty-five minutes extra. The two peaks are not equal. The two high tides a day alternate in maximum heights: lower high (just under three feet), higher high (just over three feet), and again lower high. Likewise for the low tides.\nWhen the Earth, Moon, and Sun are in line (Sun\u2013Earth\u2013Moon, or Sun\u2013Moon\u2013Earth) the two main influences combine to produce spring tides; when the two forces are opposing each other as when the angle Moon\u2013Earth\u2013Sun is close to ninety degrees, neap tides result."
+      },
+      {
+        "n": 5,
+        "chunk_id": 139,
+        "document_id": 3,
+        "document_name": "Tide (Wikipedia).txt",
+        "position": 44,
+        "start_offset": 28998,
+        "end_offset": 29648,
+        "score": 0.7224364,
+        "content": "time of 12 hours. At spring tide, the two effects add to each other to a theoretical level of 79 centimetres (31 in), while at neap tide the theoretical level is reduced to 29 centimetres (11 in). Since the orbits of the Earth about the Sun, and the Moon about the Earth, are elliptical, tidal amplitudes change somewhat as a result of the varying Earth\u2013Sun and Earth\u2013Moon distances. This causes a variation in the tidal force and theoretical amplitude of about \u00b118% for the Moon and \u00b15% for the Sun. If both the Sun and Moon were at their closest positions and aligned at new moon, the theoretical amplitude would reach 93 centimetres (37 in)."
+      }
+    ],
+    "answer": "According to [1], [2], [3], and [5], neap tides result when the angle Moon\u2013Earth\u2013Sun is close to ninety degrees, meaning the Sun and Moon are separated by 90\u00b0 when viewed from the Earth.\n\n[3] states: \"when the two forces are opposing each other as when the angle Moon\u2013Earth\u2013Sun is close to ninety degrees, neap tides result.\"\n\n[1] also mentions: \"the solar tidal force partially cancels the Moon's tidal force. At these points in the lunar cycle, the tide's range is at its minimum; this is called the neap tide, or neaps.\"\n\n[5] states: \"when the angle Moon\u2013Earth\u2013Sun is close to ninety degrees, neap tides result.\"\n\nAll sources agree that neap tides occur when the Sun and Moon are in opposition, resulting in a reduced tidal force.",
+    "first_token": 11.8302903175354,
+    "total": 26.453254222869873,
+    "tokens": 1337
+  },
+  {
+    "case": "Why does Alice run after the White Rabbit?",
+    "verdict": {
+      "retrieval": "PASS",
+      "rank": 5,
+      "answer": "PASS",
+      "citations": "PARTIAL",
+      "cited": [
+        1,
+        5
+      ],
+      "pointing": [
+        5
+      ]
+    },
+    "sources": [
+      {
+        "n": 1,
+        "chunk_id": 244,
+        "document_id": 4,
+        "document_name": "alice.txt",
+        "position": 54,
+        "start_offset": 33875,
+        "end_offset": 34446,
+        "score": 0.7635116,
+        "content": "about for them, but\nthey were nowhere to be seen\u2014everything seemed to have changed since\nher swim in the pool, and the great hall, with the glass table and the\nlittle door, had vanished completely.\n\nVery soon the Rabbit noticed Alice, as she went hunting about, and\ncalled out to her in an angry tone, \u201cWhy, Mary Ann, what _are_ you\ndoing out here? Run home this moment, and fetch me a pair of gloves and\na fan! Quick, now!\u201d And Alice was so much frightened that she ran off\nat once in the direction it pointed to, without trying to explain the\nmistake it had made."
+      },
+      {
+        "n": 2,
+        "chunk_id": 199,
+        "document_id": 4,
+        "document_name": "alice.txt",
+        "position": 9,
+        "start_offset": 5555,
+        "end_offset": 6339,
+        "score": 0.755155,
+        "content": "and saying to her very earnestly,\n\u201cNow, Dinah, tell me the truth: did you ever eat a bat?\u201d when suddenly,\nthump! thump! down she came upon a heap of sticks and dry leaves, and\nthe fall was over.\n\nAlice was not a bit hurt, and she jumped up on to her feet in a moment:\nshe looked up, but it was all dark overhead; before her was another\nlong passage, and the White Rabbit was still in sight, hurrying down\nit. There was not a moment to be lost: away went Alice like the wind,\nand was just in time to hear it say, as it turned a corner, \u201cOh my ears\nand whiskers, how late it\u2019s getting!\u201d She was close behind it when she\nturned the corner, but the Rabbit was no longer to be seen: she found\nherself in a long, low hall, which was lit up by a row of lamps hanging\nfrom the roof."
+      },
+      {
+        "n": 3,
+        "chunk_id": 191,
+        "document_id": 4,
+        "document_name": "alice.txt",
+        "position": 1,
+        "start_offset": 729,
+        "end_offset": 1377,
+        "score": 0.7533084,
+        "content": "or twice she had peeped into\nthe book her sister was reading, but it had no pictures or\nconversations in it, \u201cand what is the use of a book,\u201d thought Alice\n\u201cwithout pictures or conversations?\u201d\n\nSo she was considering in her own mind (as well as she could, for the\nhot day made her feel very sleepy and stupid), whether the pleasure of\nmaking a daisy-chain would be worth the trouble of getting up and\npicking the daisies, when suddenly a White Rabbit with pink eyes ran\nclose by her.\n\nThere was nothing so _very_ remarkable in that; nor did Alice think it\nso _very_ much out of the way to hear the Rabbit say to itself, \u201cOh\ndear! Oh dear!"
+      },
+      {
+        "n": 4,
+        "chunk_id": 213,
+        "document_id": 4,
+        "document_name": "alice.txt",
+        "position": 23,
+        "start_offset": 14002,
+        "end_offset": 14913,
+        "score": 0.75324655,
+        "content": "this way! Stop\nthis moment, I tell you!\u201d But she went on all the same, shedding\ngallons of tears, until there was a large pool all round her, about\nfour inches deep and reaching half down the hall.\n\nAfter a time she heard a little pattering of feet in the distance, and\nshe hastily dried her eyes to see what was coming. It was the White\nRabbit returning, splendidly dressed, with a pair of white kid gloves\nin one hand and a large fan in the other: he came trotting along in a\ngreat hurry, muttering to himself as he came, \u201cOh! the Duchess, the\nDuchess! Oh! won\u2019t she be savage if I\u2019ve kept her waiting!\u201d Alice felt\nso desperate that she was ready to ask help of any one; so, when the\nRabbit came near her, she began, in a low, timid voice, \u201cIf you please,\nsir\u2014\u201d The Rabbit started violently, dropped the white kid gloves and\nthe fan, and skurried away into the darkness as hard as he could go."
+      },
+      {
+        "n": 5,
+        "chunk_id": 192,
+        "document_id": 4,
+        "document_name": "alice.txt",
+        "position": 2,
+        "start_offset": 1181,
+        "end_offset": 2076,
+        "score": 0.75047886,
+        "content": "Rabbit with pink eyes ran\nclose by her.\n\nThere was nothing so _very_ remarkable in that; nor did Alice think it\nso _very_ much out of the way to hear the Rabbit say to itself, \u201cOh\ndear! Oh dear! I shall be late!\u201d (when she thought it over afterwards,\nit occurred to her that she ought to have wondered at this, but at the\ntime it all seemed quite natural); but when the Rabbit actually _took a\nwatch out of its waistcoat-pocket_, and looked at it, and then hurried\non, Alice started to her feet, for it flashed across her mind that she\nhad never before seen a rabbit with either a waistcoat-pocket, or a\nwatch to take out of it, and burning with curiosity, she ran across the\nfield after it, and fortunately was just in time to see it pop down a\nlarge rabbit-hole under the hedge.\n\nIn another moment down went Alice after it, never once considering how\nin the world she was to get out again."
+      }
+    ],
+    "answer": "According to the sources, Alice runs after the White Rabbit because she is frightened by its angry tone and commands, and she is also curious about the Rabbit's behavior, particularly when it takes out a watch from its waistcoat-pocket. [1][5]\n\nIn [1], the Rabbit calls out to Alice in an angry tone, saying \"Why, Mary Ann, what _are_ you doing out here? Run home this moment, and fetch me a pair of gloves and a fan! Quick, now!\" [1]\n\nIn [5], the Rabbit says to itself, \"Oh dear! Oh dear! I shall be late!\" [5] This suggests that the Rabbit is in a hurry, and Alice is drawn to it because of its unusual behavior.\n\nThere is no explicit statement in the sources that Alice is running after the Rabbit because she is trying to help it or because she is trying to get out of trouble. However, it can be inferred that Alice is motivated by a combination of fear, curiosity, and a desire to understand the Rabbit's behavior.",
+    "first_token": 13.32279372215271,
+    "total": 31.263752937316895,
+    "tokens": 1397
+  },
+  {
+    "case": "When was the national emergency about weapons of mass destruction declared, and under what executive order?",
+    "verdict": {
+      "retrieval": "PASS",
+      "rank": 1,
+      "answer": "PASS",
+      "citations": "PASS",
+      "cited": [
+        1
+      ],
+      "pointing": [
+        1
+      ]
+    },
+    "sources": [
+      {
+        "n": 1,
+        "chunk_id": 477,
+        "document_id": 6,
+        "document_name": "gov.pdf",
+        "position": 27,
+        "start_offset": 17316,
+        "end_offset": 18229,
+        "score": 0.87630904,
+        "content": "in Executive Order 12938 during the period from May 14, 1996, through November 14, 1996.\nSincerely, WILLIAM J. CLINTON.\n\n(7)\n\nNOTICE\n\nCONTINUATION OF EMERGENCY REGARDING WEAPONS OF MASS\nDESTRUCTION\n\nOn November 14, 1994, by Executive Order 12938, I declared a\nnational emergency with respect to the unusual and extraordinary\nthreat to the national security, foreign policy, and economy of the\nUnited States posed by the proliferation of nuclear, biological, and\nchemical weapons (``weapons of mass destruction'') and the means\nof delivering such weapons. Because the proliferation of weapons of\nmass destruction and the means of delivering them continues to\npose an unusual and extraordinary threat to the national security,\nforeign policy, and economy of the United States, the national\nemergency declared on November 14, 1994, and extended on November 14, 1995, must continue in effect beyond November 14,\n1996."
+      },
+      {
+        "n": 2,
+        "chunk_id": 451,
+        "document_id": 6,
+        "document_name": "gov.pdf",
+        "position": 1,
+        "start_offset": 578,
+        "end_offset": 1515,
+        "score": 0.8343545,
+        "content": "IN\nTHE UNITED STATES HOUSE OF REPRESENTATIVES NOVEMBER\n12, 1996, PURSUANT TO 50 U.S.C. 1622(d)\n\nJANUARY 7, 1997.\u00d0Referred to the Committee on International Relations\nand ordered to be printed\n\n(1)\n THE WHITE HOUSE,\nWashington, November 12, 1996.\nHon. NEWT GINGRICH,\nSpeaker of the House of Representatives,\nWashington, DC.\nDEAR MR. SPEAKER: On November 14, 1994, in light of the dangers of the proliferation of nuclear, biological, and chemical weapons (``weapons of mass destruction''\u00d0(WMD)) and of the means of\ndelivery such weapons, I issued Executive Order 12938, and declared a national emergency under the International Emergency\nEconomic Powers Act (50 U.S.C. 1701 et seq.). Under section 202(d)\nof the National Emergencies Act (50 U.S.C. 1622(d)), the national\nemergency terminates on the anniversary date of its declaration,\nunless I publish in the  Federal Register  and transmit to the Congress a notice of its continuation."
+      },
+      {
+        "n": 3,
+        "chunk_id": 452,
+        "document_id": 6,
+        "document_name": "gov.pdf",
+        "position": 2,
+        "start_offset": 1315,
+        "end_offset": 2240,
+        "score": 0.79451495,
+        "content": "(50 U.S.C. 1622(d)), the national\nemergency terminates on the anniversary date of its declaration,\nunless I publish in the  Federal Register  and transmit to the Congress a notice of its continuation.\nThe proliferation of weapons of mass destruction continues to\npose an unusual and extraordinary threat to the national security,\nforeign policy, and economy of the United States. Therefore, I am\nhereby advising the Congress that the national emergency declared\non November 14, 1994, and extended on November 14, 1995, must\ncontinue in effect beyond November 14, 1996. Accordingly, I have\nextended the national emergency declared in Executive Order\n12938 and have sent the attached notice of extension to the Federal\nRegister for publication.\nThe following report is made pursuant to section 204 of the\nInternational Emergency Economic Powers Act (50 U.S.C. 1703)\nand section 401(c) of the National Emergencies Act (50 U.S.C."
+      },
+      {
+        "n": 4,
+        "chunk_id": 478,
+        "document_id": 6,
+        "document_name": "gov.pdf",
+        "position": 28,
+        "start_offset": 18031,
+        "end_offset": 18551,
+        "score": 0.7924821,
+        "content": "security,\nforeign policy, and economy of the United States, the national\nemergency declared on November 14, 1994, and extended on November 14, 1995, must continue in effect beyond November 14,\n1996. Therefore, in accordance with section 202(d) of the National\nEmergencies Act (50 U.S.C. 1622(d)), I am continuing the national\nemergency declared in Executive Order 12938.\nThis notice shall be published in the  Federal Register  and transmitted to the Congress. WILLIAM J. CLINTON.\nTHE WHITE HOUSE, November 12, 1996.\n\n\u00ae"
+      },
+      {
+        "n": 5,
+        "chunk_id": 450,
+        "document_id": 6,
+        "document_name": "gov.pdf",
+        "position": 0,
+        "start_offset": 0,
+        "end_offset": 770,
+        "score": 0.76729524,
+        "content": "U.S.  GOVERNMENT PRINTING OFFICE\n\nWASHINGTON  :\n 1\n\n39\u00b1011 1997\n\n105th Congress, 1st Session \u00b1 \u00b1 \u00b1 \u00b1 \u00b1 \u00b1 \u00b1 \u00b1 \u00b1 \u00b1 \u00b1 \u00b1 \u00b1 House Document 105\u00b110\n\nCONTINUATION OF THE NATIONAL EMERGENCY WITH\nRESPECT TO WEAPONS OF MASS DESTRUCTION\n\nCOMMUNICATION\n\nFROM\n\nTHE PRESIDENT OF THE UNITED STATES\n\nTRANSMITTING\n\nNOTIFICATION THAT THE NATIONAL EMERGENCY WITH RESPECT\nTO THE PROLIFERATION OF NUCLEAR, BIOLOGICAL, AND CHEM-\nICAL WEAPONS (``WEAPONS OF MASS DESTRUCTION''\u00d0(WMD))\nAND THE MEANS OF DELIVERING SUCH WEAPONS IS TO CON-\nTINUE IN EFFECT BEYOND NOVEMBER 14, 1996\u00d0RECEIVED IN\nTHE UNITED STATES HOUSE OF REPRESENTATIVES NOVEMBER\n12, 1996, PURSUANT TO 50 U.S.C. 1622(d)\n\nJANUARY 7, 1997.\u00d0Referred to the Committee on International Relations\nand ordered to be printed"
+      }
+    ],
+    "answer": "The national emergency about weapons of mass destruction was declared on November 14, 1994, by Executive Order 12938 [1].",
+    "first_token": 15.826397180557251,
+    "total": 18.218644380569458,
+    "tokens": 1308
+  },
+  {
+    "case": "What is the capital of Australia?",
+    "verdict": {
+      "retrieval": "n/a",
+      "answer": "PASS",
+      "citations": "n/a",
+      "cited": [],
+      "note": "refused"
+    },
+    "sources": [
+      {
+        "n": 1,
+        "chunk_id": 216,
+        "document_id": 4,
+        "document_name": "alice.txt",
+        "position": 26,
+        "start_offset": 16097,
+        "end_offset": 16793,
+        "score": 0.68008155,
+        "content": "doesn\u2019t signify: let\u2019s try\nGeography. London is the capital of Paris, and Paris is the capital of\nRome, and Rome\u2014no, _that\u2019s_ all wrong, I\u2019m certain! I must have been\nchanged for Mabel! I\u2019ll try and say \u2018_How doth the little_\u2014\u2019\u201d and she\ncrossed her hands on her lap as if she were saying lessons, and began\nto repeat it, but her voice sounded hoarse and strange, and the words\ndid not come the same as they used to do:\u2014\n\n\u201cHow doth the little crocodile\n    Improve his shining tail,\nAnd pour the waters of the Nile\n    On every golden scale!\n\n\u201cHow cheerfully he seems to grin,\n    How neatly spread his claws,\nAnd welcome little fishes in\n    With gently smiling jaws!\u201d"
+      },
+      {
+        "n": 2,
+        "chunk_id": 33,
+        "document_id": 2,
+        "document_name": "Red fox (Wikipedia).txt",
+        "position": 26,
+        "start_offset": 17442,
+        "end_offset": 18315,
+        "score": 0.617393,
+        "content": "It is not present in New Zealand and is classed as a \"prohibited new organism\" under the Hazardous Substances and New Organisms Act of 1996, which does not allow its import.\n\n=== Australia ===\n\nIn Australia, estimates in 2012 indicated that there were more than 7.2 million red foxes, with a range extending throughout most of the continental mainland. They were introduced Australia in the 1830s and 1840s by settlers in the British colonies of Van Diemen's Land (as early as 1833) and the Port Phillip District of New South Wales (as early as 1845). The settlers wanted to foster the traditional English sport of fox hunting. However, a permanent red fox population did not become established on the island of Tasmania, and it is widely believed that foxes were outcompeted by the Tasmanian devil. On the mainland, however, the species was successful as an apex predator."
+      },
+      {
+        "n": 3,
+        "chunk_id": 196,
+        "document_id": 4,
+        "document_name": "alice.txt",
+        "position": 6,
+        "start_offset": 3827,
+        "end_offset": 4739,
+        "score": 0.6012312,
+        "content": "about the right distance\u2014but\nthen I wonder what Latitude or Longitude I\u2019ve got to?\u201d (Alice had no\nidea what Latitude was, or Longitude either, but thought they were nice\ngrand words to say.)\n\nPresently she began again. \u201cI wonder if I shall fall right _through_\nthe earth! How funny it\u2019ll seem to come out among the people that walk\nwith their heads downward! The Antipathies, I think\u2014\u201d (she was rather\nglad there _was_ no one listening, this time, as it didn\u2019t sound at all\nthe right word) \u201c\u2014but I shall have to ask them what the name of the\ncountry is, you know. Please, Ma\u2019am, is this New Zealand or Australia?\u201d\n(and she tried to curtsey as she spoke\u2014fancy _curtseying_ as you\u2019re\nfalling through the air! Do you think you could manage it?) \u201cAnd what\nan ignorant little girl she\u2019ll think me for asking! No, it\u2019ll never do\nto ask: perhaps I shall see it written up somewhere.\u201d"
+      },
+      {
+        "n": 4,
+        "chunk_id": 215,
+        "document_id": 4,
+        "document_name": "alice.txt",
+        "position": 25,
+        "start_offset": 15347,
+        "end_offset": 16292,
+        "score": 0.599458,
+        "content": "the world am I? Ah, _that\u2019s_ the great puzzle!\u201d And she began\nthinking over all the children she knew that were of the same age as\nherself, to see if she could have been changed for any of them.\n\n\u201cI\u2019m sure I\u2019m not Ada,\u201d she said, \u201cfor her hair goes in such long\nringlets, and mine doesn\u2019t go in ringlets at all; and I\u2019m sure I can\u2019t\nbe Mabel, for I know all sorts of things, and she, oh! she knows such a\nvery little! Besides, _she\u2019s_ she, and _I\u2019m_ I, and\u2014oh dear, how\npuzzling it all is! I\u2019ll try if I know all the things I used to know.\nLet me see: four times five is twelve, and four times six is thirteen,\nand four times seven is\u2014oh dear! I shall never get to twenty at that\nrate! However, the Multiplication Table doesn\u2019t signify: let\u2019s try\nGeography. London is the capital of Paris, and Paris is the capital of\nRome, and Rome\u2014no, _that\u2019s_ all wrong, I\u2019m certain! I must have been\nchanged for Mabel!"
+      },
+      {
+        "n": 5,
+        "chunk_id": 121,
+        "document_id": 3,
+        "document_name": "Tide (Wikipedia).txt",
+        "position": 26,
+        "start_offset": 17407,
+        "end_offset": 18374,
+        "score": 0.56754935,
+        "content": "1770, James Cook's barque HMS Endeavour grounded on the Great Barrier Reef. Attempts were made to refloat her on the following tide, which failed, but the tide after that lifted her clear with ease. Whilst she was being repaired in the mouth of the Endeavour River, Cook observed the tides over a period of seven weeks. At neap tides, both tides in a day were similar, but at springs the tides rose 7 feet (2.1 m) in the morning but 9 feet (2.7 m) in the evening.\nPierre-Simon Laplace formulated a system of partial differential equations relating the ocean's horizontal flow to its surface height, the first major dynamic theory for water tides. The Laplace tidal equations are still in use today. William Thomson, 1st Baron Kelvin, rewrote Laplace's equations in terms of vorticity which allowed for solutions describing tidally driven coastally trapped waves, known as Kelvin waves.\nOthers, including Kelvin and Henri Poincar\u00e9, further developed Laplace's theory."
+      }
+    ],
+    "answer": "The capital of Australia is not explicitly stated in the provided sources.",
+    "first_token": 16.79059410095215,
+    "total": 17.900619506835938,
+    "tokens": 1332
+  }
+]

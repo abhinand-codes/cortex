@@ -147,6 +147,27 @@ npm run types:check
 npm test             # frontend unit tests (answer parser, SSE reader)
 ```
 
+## Evaluation
+
+Tested against four real documents: the Wikipedia articles on the **red fox** (88 chunks) and **tides** (95), the full text of **Alice's Adventures in Wonderland** from Project Gutenberg (231), and an 8-page **GPO PDF** from 1997 (29). Five questions, each with its answer checked against the source text: four answerable, plus one the documents cannot answer. [`evaluation/run.py`](evaluation/run.py) grades three things separately: did **retrieval** surface the evidence, is the **answer** right, and do the **citations** point at a passage that contains the evidence.
+
+| | Baseline | After one prompt change |
+| --- | --- | --- |
+| Retrieval: evidence in the top 5 passages | 4 / 4 | 4 / 4 |
+| Answer correct (see note) | 4 / 5 | 4 / 5 and one partly correct |
+| Citations that point at the evidence | 3 / 4 | 2 / 4, the other two partly |
+| Refuses the unanswerable question | yes | yes |
+
+The prompt change was one revision, made after the baseline: "read all the sources" and temperature 0. It fixed the worst failure and cost some precision, so it is not a clear win, and five questions is far too few to claim a difference. Both runs are in [`evaluation/results/`](evaluation/results).
+
+What the numbers hide:
+
+- **Retrieval is the strong part.** The right passage was always in the top five, and the exact-match tests against brute force show the index itself is not losing neighbours.
+- **The 3B model is the weak part.** On "why does Alice run after the White Rabbit?" the evidence was ranked 5th, the baseline answered about a different scene and cited the wrong passages, and the revised prompt found the right one but still blended in a wrong detail. It also tends to over-quote. This is what a small local model does, and it is why every source is shown in full next to the answer.
+- **The relevance floor does not do much.** An unrelated question ("capital of Australia") still retrieved five passages at 0.57 to 0.68 similarity, while relevant ones scored 0.71 to 0.88, so the 0.40 cutoff never fires on `nomic-embed-text`. It refused correctly because the model chose to, not because Cortex stopped it. A fixed cutoff would also hurt vague questions, whose best match can be lower.
+- **A real PDF exposed two extraction bugs** a hand-built one could not (hyphenated line breaks and unmapped glyphs). Both are fixed and tested.
+- **Latency on this CPU-only machine:** first token 12 to 19 s with the model warm and 30 s with a cold load, as described above.
+
 ## Running it
 
 Requires Rust 1.99+, Node.js, and the [Laravel CLI](https://laravel.com/rust/docs/installation).
