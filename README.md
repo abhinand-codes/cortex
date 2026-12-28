@@ -177,7 +177,9 @@ laravel migrate   # SQLite, created on first run
 laravel dev       # app on :8000, queue worker, and Vite
 ```
 
-Ollama and the two models (`nomic-embed-text` for embeddings, `llama3.2` for answers) are needed once ingestion and chat land.
+Ollama and the two models are required: `ollama pull nomic-embed-text` (embeddings) and `ollama pull llama3.2` (answers).
+
+A static showcase page, with a recording and screenshots, lives in [`site/`](site). It has no live chat, because answering needs a local Ollama.
 
 ## License
 
