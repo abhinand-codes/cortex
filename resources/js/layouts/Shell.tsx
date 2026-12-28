@@ -27,8 +27,8 @@ function Tabs({ path, className = '', vertical = false }: { path: string; classN
                                 title={item.hint}
                                 className={[
                                     vertical
-                                        ? 'flex items-baseline justify-between border-l-2 px-3 py-2 text-[15px]'
-                                        : 'flex h-14 items-center justify-center border-t-2 text-[15px]',
+                                        ? 'flex items-baseline justify-between border-l-2 px-3 py-1.5 text-[13px]'
+                                        : 'flex h-12 items-center justify-center border-t-2 text-[13px]',
                                     current
                                         ? 'border-signal-fill bg-sunk font-semibold text-ink'
                                         : 'border-transparent text-ink-2 hover:bg-sunk/60 hover:text-ink',
@@ -59,25 +59,25 @@ export default function Shell({ children }: { children: ReactNode }) {
                 Skip to content
             </a>
 
-            <div className="lg:grid lg:h-dvh lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+            <div className="lg:grid lg:h-dvh lg:grid-cols-[14rem_minmax(0,1fr)]">
                 <aside className="hidden flex-col border-r border-rule bg-sheet lg:flex">
-                    <div className="px-5 pb-6 pt-6">
+                    <div className="px-4 pb-4 pt-4">
                         <Link href="/" aria-label="Cortex, home">
                             <Logo />
                         </Link>
-                        <p className="mt-2 text-[13px] leading-snug text-ink-3">
+                        <p className="mt-1.5 text-[12px] leading-snug text-ink-3">
                             Ask your documents. Everything runs on this machine.
                         </p>
                     </div>
 
                     <Tabs path={path} vertical className="px-2" />
 
-                    <div className="mt-auto space-y-4 px-5 pb-5 pt-8">
+                    <div className="mt-auto space-y-3 px-4 pb-4 pt-6">
                         <div>
                             <h2 className="label mb-2">Engine</h2>
                             <EnginePanel status={engine.status} offline={engine.offline} />
                         </div>
-                        <div className="flex items-center justify-between border-t border-rule pt-4">
+                        <div className="flex items-center justify-between border-t border-rule pt-3">
                             <ThemeToggle />
                             <span className="label" title="No API keys, no usage fees">
                                 $0
@@ -87,7 +87,7 @@ export default function Shell({ children }: { children: ReactNode }) {
                 </aside>
 
                 <div className="flex h-dvh min-h-0 min-w-0 flex-col">
-                    <header className="z-20 flex h-12 shrink-0 items-center justify-between border-b border-rule bg-sheet/95 px-4 backdrop-blur lg:hidden">
+                    <header className="z-20 flex h-12 shrink-0 items-center justify-between border-b border-rule bg-sheet px-4 lg:hidden">
                         <Link href="/" aria-label="Cortex, home">
                             <Logo />
                         </Link>

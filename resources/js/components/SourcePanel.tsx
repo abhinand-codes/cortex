@@ -23,23 +23,25 @@ function Card({ source, lit, open, onSelect }: { source: Source; lit: boolean; o
         <article
             ref={ref}
             id={`source-${source.n}`}
-            className={`border-l-[3px] px-4 py-3.5 transition-colors ${
-                lit ? 'border-signal-fill bg-signal-wash' : 'border-transparent hover:bg-sunk/60'
+            className={`border-b border-l-2 border-b-rule px-4 py-3 transition-colors ${
+                lit ? 'border-l-signal-fill bg-signal-wash' : 'border-l-transparent hover:bg-sunk'
             }`}
         >
             <button type="button" onClick={onSelect} className="block w-full text-left" aria-expanded={open}>
                 <span className="flex items-baseline gap-2">
                     <span
-                        className={`inline-flex h-[1.4em] min-w-[1.4em] items-center justify-center border px-1 font-mono text-[11px] font-semibold ${
+                        className={`inline-flex h-[1.5em] min-w-[1.5em] items-center justify-center rounded-sm border px-1 font-mono text-[11px] font-semibold ${
                             lit ? 'border-signal-fill bg-signal-fill text-on-signal' : 'border-signal/60 text-signal'
                         }`}
                     >
                         {source.n}
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-medium text-ink">{source.document_name}</span>
+                    <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] font-medium text-ink">
+                        {source.document_name}
+                    </span>
                 </span>
 
-                <span className="mt-1 flex flex-wrap gap-x-3 font-mono text-[11.5px] text-ink-3">
+                <span className="mt-1 flex flex-wrap gap-x-3 font-mono text-[11px] text-ink-3">
                     <span>passage {source.position + 1}</span>
                     <span>
                         bytes {source.start_offset.toLocaleString('en-US')}–{source.end_offset.toLocaleString('en-US')}
@@ -51,7 +53,7 @@ function Card({ source, lit, open, onSelect }: { source: Source; lit: boolean; o
             </button>
 
             <p
-                className={`scroll-quiet mt-2.5 whitespace-pre-wrap font-serif text-[15px] leading-relaxed text-ink-2 ${
+                className={`scroll-quiet mt-2.5 whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink-2 ${
                     open ? 'max-h-[28rem] overflow-y-auto' : 'line-clamp-4'
                 }`}
             >
@@ -64,7 +66,7 @@ function Card({ source, lit, open, onSelect }: { source: Source; lit: boolean; o
 export default function SourcePanel({ sources, question, loading, selected, hovered, onSelect }: Props) {
     return (
         <div className="flex h-full min-h-0 flex-col">
-            <header className="shrink-0 border-b border-rule px-4 py-3.5">
+            <header className="shrink-0 border-b border-rule px-4 py-3">
                 <h2 className="label">Sources</h2>
                 {question && (
                     <p className="mt-1 line-clamp-2 text-[13.5px] leading-snug text-ink-2">
@@ -90,7 +92,7 @@ export default function SourcePanel({ sources, question, loading, selected, hove
 
                 {!loading && sources.length === 0 && (
                     <div className="px-4 py-8">
-                        <p className="font-serif text-lg text-ink">
+                        <p className="text-[14px] font-semibold text-ink">
                             {question ? 'No passage was close enough.' : 'Passages appear here.'}
                         </p>
                         <p className="mt-1.5 text-[14px] leading-relaxed text-ink-3">

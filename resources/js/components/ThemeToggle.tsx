@@ -13,14 +13,17 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
             aria-label="Dark mode"
             className={`group inline-flex items-center gap-2.5 rounded-sm text-ink-2 hover:text-ink ${className}`}
         >
-            <span className="relative inline-flex h-[18px] w-8 items-center border border-edge bg-sunk" aria-hidden>
+            <span
+                className="relative inline-flex h-[18px] w-8 items-center rounded-sm border border-edge bg-sunk"
+                aria-hidden
+            >
                 <span
-                    className={`absolute top-px size-3 bg-signal-fill transition-transform duration-200 ${
+                    className={`absolute top-px size-3 rounded-[2px] bg-signal-fill transition-transform duration-200 ${
                         dark ? 'translate-x-[15px]' : 'translate-x-px'
                     }`}
                 />
             </span>
-            <span className="label group-hover:text-ink">{dark ? 'Night' : 'Day'}</span>
+            <span className="label group-hover:text-ink">{dark ? 'Dark' : 'Light'}</span>
         </button>
     );
 }

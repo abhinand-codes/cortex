@@ -1,304 +1,1075 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cortex: ask your documents</title>
-<meta name="description" content="Cortex is a local document-intelligence tool with a hand-written HNSW vector index, a resumable ingestion pipeline and streaming, cited answers. It runs on Ollama, with no API cost.">
-<meta name="color-scheme" content="dark light">
-<meta property="og:title" content="Cortex: ask your documents">
-<meta property="og:description" content="A from-scratch vector index, tested against brute force, behind streaming answers with citations. Fully local.">
-<meta property="og:image" content="img/poster.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d100e'/%3E%3Cpath d='M16 6 26 25H6Z' fill='none' stroke='%23f2b544' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:Newsreader;src:url(fonts/newsreader-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
-@font-face{font-family:Newsreader;src:url(fonts/newsreader-latin-wght-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
-@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Cortex: ask your documents</title>
+        <meta
+            name="description"
+            content="Cortex is a local document-intelligence tool with a hand-written HNSW vector index, a resumable ingestion pipeline and streaming, cited answers. It runs on Ollama, with no API cost."
+        />
+        <meta name="color-scheme" content="dark light" />
+        <meta property="og:title" content="Cortex: ask your documents" />
+        <meta
+            property="og:description"
+            content="A from-scratch vector index, tested against brute force, behind streaming answers with citations. Fully local."
+        />
+        <meta property="og:image" content="img/poster.jpg" />
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0f'/%3E%3Cpath d='M16 6 26 25H6Z' fill='none' stroke='%23ffb224' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E"
+        />
+        <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+        <link
+            rel="preload"
+            href="fonts/jetbrains-mono-latin-wght-normal.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <script>
+            /* Dark is the primary theme. Light only if the visitor chose it, or their system asks for it and they have not chosen. */
+            try {
+                var t = localStorage.getItem('cortex-theme');
+                if (t !== 'light' && t !== 'dark')
+                    t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                document.documentElement.dataset.theme = t;
+            } catch (e) {}
+            document.documentElement.classList.add('js');
+        </script>
+        <style>
+            @font-face {
+                font-family: 'Inter';
+                src: url(fonts/inter-latin-wght-normal.woff2) format('woff2');
+                font-weight: 100 900;
+                font-display: swap;
+            }
+            @font-face {
+                font-family: 'JetBrains Mono';
+                src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');
+                font-weight: 100 800;
+                font-display: swap;
+            }
 
-:root{
-  color-scheme:dark;
-  --paper:#0d100e;--sheet:#141815;--sunk:#0a0c0b;--rule:#2b332d;--edge:#5b675e;
-  --ink:#e9e5d8;--ink-2:#b6baae;--ink-3:#8c9288;
-  --signal:#f2b544;--on-signal:#1a1405;--wash:#2a2210;--ok:#6acbaf;
-  --serif:Newsreader,Georgia,"Times New Roman",serif;
-  --sans:"Instrument Sans",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
-}
-@media (prefers-color-scheme:light){
-  :root:not([data-theme="dark"]){
-    color-scheme:light;
-    --paper:#f3efe4;--sheet:#faf8f1;--sunk:#e9e4d4;--rule:#cfc8b3;--edge:#847d68;
-    --ink:#1c1f1b;--ink-2:#474c44;--ink-3:#5f645a;
-    --signal:#8a5200;--on-signal:#1e1606;--wash:#f1e1bd;--ok:#17624f;
-  }
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(var(--rule) 1px,transparent 1px);background-size:22px 22px;background-attachment:fixed}
-a{color:var(--signal);text-underline-offset:3px}
-a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
-.wrap{max-width:68rem;margin:0 auto;padding:0 20px}
-.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--signal);color:var(--on-signal);padding:8px 12px;z-index:9}
+            :root,
+            :root[data-theme='dark'] {
+                color-scheme: dark;
+                --paper: #0a0a0f;
+                --sheet: #0f0f15;
+                --sunk: #07070b;
+                --rule: #1f1f29;
+                --edge: #5f5f72;
+                --ink: #ededf2;
+                --ink-2: #a6a6b4;
+                --ink-3: #858598;
+                --signal: #ffb224;
+                --on-signal: #120d00;
+                --wash: #1d1608;
+                --ok: #62d4a8;
+            }
+            :root[data-theme='light'] {
+                color-scheme: light;
+                --paper: #f7f7f9;
+                --sheet: #ffffff;
+                --sunk: #eeeef2;
+                --rule: #dcdce4;
+                --edge: #8a8a9a;
+                --ink: #14141a;
+                --ink-2: #43434f;
+                --ink-3: #5c5c6c;
+                --signal: #8f5300;
+                --on-signal: #1a1100;
+                --wash: #fff1d1;
+                --ok: #0d6b4f;
+            }
+            :root {
+                --fill: #ffb224;
+                --sans: 'Inter', system-ui, sans-serif;
+                --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+                --r: 4px;
+            }
 
-.label{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.1;margin:0;letter-spacing:-.01em}
-h1{font-size:clamp(2.6rem,7vw,4.6rem)}
-h2{font-size:clamp(1.8rem,4vw,2.5rem);margin:.5rem 0 1rem}
-h3{font-size:1.3rem}
-p{margin:0 0 1em}
-code,.mono{font-family:var(--mono);font-size:.88em}
-code{background:var(--sunk);border:1px solid var(--rule);padding:.08em .35em}
+            * {
+                box-sizing: border-box;
+            }
+            html {
+                scroll-behavior: smooth;
+                scroll-padding-top: 56px;
+            }
+            body {
+                margin: 0;
+                background: var(--paper);
+                color: var(--ink);
+                font: 15px/1.6 var(--sans);
+                -webkit-font-smoothing: antialiased;
+                font-feature-settings: 'cv11', 'ss01';
+            }
+            ::selection {
+                background: var(--fill);
+                color: var(--on-signal);
+            }
+            a {
+                color: var(--signal);
+                text-underline-offset: 3px;
+                text-decoration-thickness: 1px;
+            }
+            a:hover {
+                text-decoration-thickness: 2px;
+            }
+            :focus-visible {
+                outline: 2px solid var(--signal);
+                outline-offset: 2px;
+            }
+            .wrap {
+                max-width: 66rem;
+                margin: 0 auto;
+                padding: 0 20px;
+            }
+            .skip {
+                position: absolute;
+                left: -999px;
+            }
+            .skip:focus {
+                left: 12px;
+                top: 12px;
+                background: var(--fill);
+                color: var(--on-signal);
+                padding: 8px 12px;
+                z-index: 9;
+            }
 
-header.top{border-bottom:1px solid var(--rule);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
-.brand{display:flex;gap:10px;align-items:center;font:500 16px var(--mono);color:var(--ink);text-decoration:none}
-.brand svg{width:20px;height:20px}
-nav a{font:500 13px var(--mono);color:var(--ink-2);text-decoration:none;margin-left:20px;letter-spacing:.04em}
-nav a:hover{color:var(--ink)}
-@media(max-width:620px){nav a.opt{display:none}}
+            /* type */
+            .label {
+                font: 500 11px/1.2 var(--mono);
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: var(--ink-3);
+            }
+            h1,
+            h2,
+            h3 {
+                margin: 0;
+                font-weight: 600;
+                letter-spacing: -0.02em;
+                line-height: 1.12;
+            }
+            h1 {
+                font-size: clamp(2.1rem, 5.6vw, 3.4rem);
+            }
+            h2 {
+                font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+                margin: 0.45rem 0 0.8rem;
+            }
+            h3 {
+                font-size: 1rem;
+                letter-spacing: -0.01em;
+            }
+            p {
+                margin: 0 0 0.9em;
+            }
+            code,
+            .mono {
+                font-family: var(--mono);
+                font-size: 0.86em;
+            }
+            code {
+                background: var(--sunk);
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                padding: 0.05em 0.35em;
+            }
+            .dim {
+                color: var(--ink-2);
+            }
 
-.hero{padding:72px 0 40px}
-.hero p.lede{font:italic 400 clamp(1.25rem,2.6vw,1.6rem)/1.4 var(--serif);color:var(--ink-2);max-width:40rem;margin:1.2rem 0 1.6rem}
-.actions{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-block;font:500 14px var(--mono);padding:12px 18px;border:1px solid var(--edge);color:var(--ink);text-decoration:none;letter-spacing:.03em}
-.btn.primary{background:var(--signal);border-color:var(--signal);color:var(--on-signal)}
-.btn:hover{border-color:var(--signal)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:40px}
-.facts div{background:var(--sheet);padding:16px}
-.facts b{display:block;font:500 1.7rem var(--serif);color:var(--ink)}
-.facts span{font-size:.85rem;color:var(--ink-3);line-height:1.35;display:block}
+            /* the one container treatment: 1px border, 4px corner, no shadow */
+            .panel {
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                background: var(--sheet);
+            }
 
-section{padding:56px 0;border-top:1px solid var(--rule)}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px}
-@media(max-width:820px){.cols{grid-template-columns:1fr}}
-.measure{max-width:44rem}
+            /* header */
+            header.top {
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                background: var(--paper);
+                border-bottom: 1px solid var(--rule);
+            }
+            header.top .wrap {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 48px;
+            }
+            .brand {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                font: 600 14px var(--mono);
+                color: var(--ink);
+                text-decoration: none;
+            }
+            .brand svg {
+                width: 18px;
+                height: 18px;
+            }
+            nav {
+                display: flex;
+                align-items: center;
+                gap: 18px;
+            }
+            nav a {
+                font: 500 12px var(--mono);
+                color: var(--ink-2);
+                text-decoration: none;
+            }
+            nav a:hover {
+                color: var(--ink);
+            }
+            .theme {
+                font: 500 11px var(--mono);
+                color: var(--ink-2);
+                background: none;
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                padding: 4px 8px;
+                cursor: pointer;
+                letter-spacing: 0.04em;
+            }
+            .theme:hover {
+                color: var(--ink);
+                border-color: var(--edge);
+            }
+            @media (max-width: 700px) {
+                nav a.opt {
+                    display: none;
+                }
+            }
 
-figure{margin:0}
-figure img,figure video{display:block;width:100%;height:auto;border:1px solid var(--rule);background:var(--sunk)}
-figcaption{font-size:.88rem;color:var(--ink-3);margin-top:10px;line-height:1.45}
-.shots{display:grid;gap:36px;margin-top:28px}
-.pair{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:820px){.pair{grid-template-columns:1fr}}
+            /* hero */
+            .hero {
+                padding: 56px 0 36px;
+            }
+            .status {
+                display: inline-flex;
+                gap: 8px;
+                align-items: center;
+                font: 500 11px var(--mono);
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: var(--ink-2);
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                padding: 5px 9px;
+                background: var(--sheet);
+            }
+            .status i {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--ok);
+                display: inline-block;
+            }
+            .hero h1 {
+                margin: 18px 0 14px;
+                max-width: 16ch;
+            }
+            .hero h1 em {
+                font-style: normal;
+                color: var(--signal);
+            }
+            .hero .lede {
+                font-size: 1.05rem;
+                line-height: 1.55;
+                color: var(--ink-2);
+                max-width: 38rem;
+                margin: 0 0 22px;
+            }
+            .actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .btn {
+                display: inline-block;
+                font: 500 12.5px var(--mono);
+                padding: 9px 14px;
+                border: 1px solid var(--edge);
+                border-radius: var(--r);
+                color: var(--ink);
+                text-decoration: none;
+                background: transparent;
+            }
+            .btn:hover {
+                border-color: var(--ink-2);
+            }
+            .btn.primary {
+                background: var(--fill);
+                border-color: var(--fill);
+                color: var(--on-signal);
+                font-weight: 600;
+            }
+            .btn.primary:hover {
+                filter: brightness(0.95);
+            }
 
-/* pipeline diagram */
-.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:28px 0 8px;padding:0;list-style:none}
-.flow li{border-top:4px solid var(--signal);padding-top:8px}
-.flow li b{display:block;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.flow li span{font-size:.82rem;color:var(--ink-3);line-height:1.35;display:block;margin-top:4px}
-@media(max-width:700px){.flow{grid-template-columns:repeat(2,1fr);row-gap:16px}}
+            /* readouts */
+            .readouts {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                margin-top: 36px;
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                background: var(--sheet);
+                overflow: hidden;
+            }
+            .readout {
+                padding: 14px 16px;
+                border-right: 1px solid var(--rule);
+                min-width: 0;
+            }
+            .readout:last-child {
+                border-right: 0;
+            }
+            .readout .v {
+                display: block;
+                font: 500 clamp(1.5rem, 3.4vw, 2.1rem)/1.1 var(--mono);
+                letter-spacing: -0.03em;
+                margin: 10px 0 6px;
+                font-variant-numeric: tabular-nums;
+            }
+            .readout .v small {
+                font-size: 0.5em;
+                color: var(--ink-3);
+                letter-spacing: 0;
+                margin-left: 4px;
+                font-weight: 400;
+            }
+            .readout .n {
+                font: 400 11.5px/1.4 var(--mono);
+                color: var(--ink-3);
+            }
+            .readout .bar {
+                height: 2px;
+                background: var(--rule);
+                margin-top: 10px;
+            }
+            .readout .bar b {
+                display: block;
+                height: 100%;
+                background: var(--fill);
+                width: 0;
+                transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+            }
+            .visible .readout .bar b,
+            .no-js .readout .bar b {
+                width: var(--w);
+            }
+            @media (max-width: 820px) {
+                .readouts {
+                    grid-template-columns: 1fr 1fr;
+                }
+                .readout:nth-child(2) {
+                    border-right: 0;
+                }
+                .readout:nth-child(-n + 2) {
+                    border-bottom: 1px solid var(--rule);
+                }
+            }
 
-.card{background:var(--sheet);border:1px solid var(--rule);padding:22px}
-.card h3{margin-bottom:.5rem}
-table{border-collapse:collapse;width:100%;font-size:.92rem;margin:1rem 0}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.tablewrap{overflow-x:auto}
-.note{border-left:3px solid var(--signal);background:var(--wash);padding:16px 18px;margin:1.2rem 0}
-.note p:last-child{margin:0}
-pre{background:var(--sunk);border:1px solid var(--rule);padding:16px;overflow-x:auto;font:400 14px/1.6 var(--mono);margin:1rem 0}
-pre .c{color:var(--ink-3)}
-ul.tight{padding-left:1.1em;margin:0 0 1em}ul.tight li{margin:.3em 0}
-footer{border-top:1px solid var(--rule);padding:32px 0 56px;color:var(--ink-3);font-size:.9rem}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}video{display:none}}
-</style>
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
+            /* sections */
+            section {
+                padding: 44px 0;
+                border-top: 1px solid var(--rule);
+            }
+            .cols {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 28px;
+            }
+            @media (max-width: 820px) {
+                .cols {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .measure {
+                max-width: 42rem;
+            }
+            .sec-head {
+                display: flex;
+                align-items: baseline;
+                gap: 10px;
+            }
+            .sec-head .label {
+                color: var(--signal);
+            }
 
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="Cortex, top of page">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5 27 26H5Z" fill="none" stroke="var(--signal)" stroke-width="2.6" stroke-linejoin="round"/></svg>cortex
-    </a>
-    <nav aria-label="Page">
-      <a class="opt" href="#architecture">Architecture</a>
-      <a class="opt" href="#index">Index</a>
-      <a class="opt" href="#chat">Chat</a>
-      <a href="#run">Run it</a>
-      <a href="https://github.com/abhinand-codes/cortex">GitHub</a>
-    </nav>
-  </div>
-</header>
+            /* media */
+            figure {
+                margin: 0;
+            }
+            figure img,
+            figure video {
+                display: block;
+                width: 100%;
+                height: auto;
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                background: var(--sunk);
+            }
+            figcaption {
+                font: 400 12px/1.5 var(--mono);
+                color: var(--ink-3);
+                margin-top: 8px;
+            }
+            .shots {
+                display: grid;
+                gap: 24px;
+                margin-top: 20px;
+            }
+            .pair {
+                display: grid;
+                grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+                gap: 24px;
+                align-items: start;
+            }
+            @media (max-width: 820px) {
+                .pair {
+                    grid-template-columns: 1fr;
+                }
+            }
 
-<main id="main">
-<div class="wrap" id="top">
+            /* pipeline stepper */
+            .flow {
+                display: grid;
+                grid-template-columns: repeat(6, 1fr);
+                gap: 6px;
+                margin: 22px 0 4px;
+                padding: 0;
+                list-style: none;
+            }
+            .flow li b {
+                display: block;
+                font: 500 11px var(--mono);
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                margin-top: 8px;
+                color: var(--ink-3);
+                transition: color 0.3s;
+            }
+            .flow li .seg {
+                display: block;
+                height: 4px;
+                background: var(--rule);
+                border-radius: 1px;
+                position: relative;
+                overflow: hidden;
+            }
+            .flow li .seg::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: var(--fill);
+                transform: scaleX(0);
+                transform-origin: left;
+                transition: transform 0.5s ease-out;
+            }
+            .flow li span.d {
+                display: block;
+                font-size: 12px;
+                color: var(--ink-3);
+                line-height: 1.4;
+                margin-top: 4px;
+            }
+            .visible .flow li .seg::after,
+            .no-js .flow li .seg::after {
+                transform: scaleX(1);
+                transition-delay: calc(var(--i)*0.28s);
+            }
+            .visible .flow li b,
+            .no-js .flow li b {
+                color: var(--ink);
+                transition-delay: calc(var(--i)*0.28s);
+            }
+            @media (max-width: 700px) {
+                .flow {
+                    grid-template-columns: repeat(2, 1fr);
+                    row-gap: 14px;
+                }
+            }
 
-  <div class="hero">
-    <span class="label">Document intelligence, local</span>
-    <h1 style="margin-top:14px">Ask your documents.<br>Everything runs on&nbsp;your machine.</h1>
-    <p class="lede">Upload text, Markdown or PDF. Cortex builds its own semantic index and answers in a stream, with every claim pointing at the passage it came from.</p>
-    <div class="actions">
-      <a class="btn primary" href="https://github.com/abhinand-codes/cortex">View the source</a>
-      <a class="btn" href="#run">Run it locally</a>
-      <a class="btn" href="https://github.com/abhinand-codes/cortex#readme">Read the README</a>
-    </div>
-    <div class="facts" role="list">
-      <div role="listitem"><b>0 libraries</b><span>for vector search. The HNSW index is written by hand.</span></div>
-      <div role="listitem"><b>0.981</b><span>recall@10 against exact brute force, 1,500 vectors, default settings</span></div>
-      <div role="listitem"><b>$0</b><span>Ollama on your hardware. No OpenAI or Anthropic keys anywhere.</span></div>
-      <div role="listitem"><b>59 + 23</b><span>Rust and frontend tests, all passing at the last run</span></div>
-    </div>
-  </div>
+            /* cards, tables, notes, code */
+            .card {
+                padding: 16px;
+            }
+            .card h3 {
+                margin-bottom: 6px;
+            }
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 13px;
+                margin: 0.6rem 0;
+            }
+            th,
+            td {
+                text-align: left;
+                padding: 8px 10px;
+                border-bottom: 1px solid var(--rule);
+                vertical-align: top;
+            }
+            th {
+                font: 500 11px var(--mono);
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: var(--ink-3);
+            }
+            td.m,
+            td b {
+                font-family: var(--mono);
+                font-size: 12.5px;
+            }
+            .tablewrap {
+                overflow-x: auto;
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                background: var(--sheet);
+            }
+            .tablewrap table {
+                margin: 0;
+            }
+            .tablewrap tr:last-child td {
+                border-bottom: 0;
+            }
+            .note {
+                border: 1px solid var(--rule);
+                border-left: 2px solid var(--fill);
+                border-radius: var(--r);
+                background: var(--wash);
+                padding: 12px 14px;
+                margin: 1rem 0;
+            }
+            .note p:last-child {
+                margin: 0;
+            }
+            pre {
+                background: var(--sunk);
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                padding: 14px;
+                overflow-x: auto;
+                font: 400 12.5px/1.7 var(--mono);
+                margin: 0;
+            }
+            pre .c {
+                color: var(--ink-3);
+            }
+            pre .p {
+                color: var(--signal);
+                user-select: none;
+            }
+            ul.tight {
+                padding-left: 1.1em;
+                margin: 0 0 0.9em;
+            }
+            ul.tight li {
+                margin: 0.25em 0;
+            }
+            footer {
+                border-top: 1px solid var(--rule);
+                padding: 22px 0 40px;
+                color: var(--ink-3);
+                font: 400 12px var(--mono);
+            }
+            footer .wrap {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 24px;
+                justify-content: space-between;
+            }
 
-  <section aria-labelledby="demo-h" style="padding-top:40px">
-    <span class="label">Demo</span>
-    <h2 id="demo-h">One question, start to finish</h2>
-    <figure>
-      <video controls muted loop playsinline preload="metadata" poster="img/poster.jpg" aria-describedby="demo-cap">
-        <source src="img/demo.mp4" type="video/mp4">
-        Your browser can't play this clip. The stills below show the same screens.
-      </video>
-      <figcaption id="demo-cap">A real recording of Cortex: a document going through the ingestion pipeline, then the question "How long is the gestation period of a wolf?", answered from the library with a clickable citation that opens the exact passage. The cursor labels are from the recorder. The 3.2&nbsp;s answer time shown is a repeat of a question whose prompt Ollama had already cached; cold, this CPU-only machine takes 12 to 30&nbsp;s to the first token.</figcaption>
-    </figure>
-  </section>
+            /* motion: functional only. Sections fade in once on scroll. */
+            .js .fade {
+                opacity: 0;
+                transform: translateY(6px);
+                transition:
+                    opacity 0.45s ease-out,
+                    transform 0.45s ease-out;
+            }
+            .js .fade.visible {
+                opacity: 1;
+                transform: none;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                html {
+                    scroll-behavior: auto;
+                }
+                .js .fade {
+                    opacity: 1;
+                    transform: none;
+                    transition: none;
+                }
+                .readout .bar b,
+                .flow li .seg::after,
+                .flow li b {
+                    transition: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to content</a>
 
-  <section id="architecture" aria-labelledby="arch-h">
-    <span class="label">Architecture</span>
-    <h2 id="arch-h">From file to cited answer</h2>
-    <div class="measure">
-      <p>Uploading a file starts a durable workflow on a queue worker. Each stage is a named step whose result is stored, so a failure partway through costs at most one batch of work, never the whole document.</p>
-    </div>
-    <ol class="flow">
-      <li><b>Upload</b><span>Real byte progress in the browser</span></li>
-      <li><b>Extract</b><span>.txt, .md, or .pdf with hyphenation and glyph cleanup</span></li>
-      <li><b>Chunk</b><span>~1,000 bytes, 200 overlap, split on paragraph then sentence</span></li>
-      <li><b>Embed</b><span>nomic-embed-text, one workflow step per 8 chunks</span></li>
-      <li><b>Index</b><span>Vectors stored in SQLite, pulled into the in-memory HNSW</span></li>
-      <li><b>Ready</b><span>Searchable immediately, no rebuild</span></li>
-    </ol>
+        <header class="top">
+            <div class="wrap">
+                <a class="brand" href="#top" aria-label="Cortex, top of page">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                            d="M5.5 17.5 12 6l6.5 9"
+                            stroke="currentColor"
+                            stroke-width="1.4"
+                            stroke-linejoin="round"
+                        />
+                        <path d="M5.5 17.5h13" stroke="currentColor" stroke-width="1.4" opacity=".5" />
+                        <circle cx="5.5" cy="17.5" r="2" fill="currentColor" />
+                        <circle cx="18.5" cy="15" r="2" fill="currentColor" />
+                        <circle cx="12" cy="6" r="2.4" fill="#ffb224" /></svg
+                    >cortex
+                </a>
+                <nav aria-label="Page">
+                    <a class="opt" href="#architecture">architecture</a>
+                    <a class="opt" href="#index">index</a>
+                    <a class="opt" href="#chat">chat</a>
+                    <a href="#run">run it</a>
+                    <a href="https://github.com/abhinand-codes/cortex">github</a>
+                    <button class="theme" id="theme" type="button" aria-label="Switch theme">dark</button>
+                </nav>
+            </div>
+        </header>
 
-    <div class="shots">
-      <div class="pair">
-        <figure>
-          <img src="img/pipeline.png" width="670" height="125" alt="A document row in the library showing six pipeline stages. Upload, extract and chunk are complete, embed is part-way at 16 of 73 chunks, index and ready are pending." loading="lazy">
-          <figcaption>The pipeline gauge on a real upload: embedding 16 of 73 chunks.</figcaption>
-        </figure>
-        <div>
-          <h3>Resumable by construction</h3>
-          <p>One test makes the embedder fail partway through a 40-paragraph document, then asserts that earlier batches ran exactly once and no chunk was ever embedded twice. Embedding the whole file in a single step makes that test fail.</p>
-          <p>Failed steps retry with backoff. If they run out, the document is marked failed with the reason and can resume from that step.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+        <main id="main">
+            <div class="wrap" id="top">
+                <div class="hero fade">
+                    <span class="status"><i aria-hidden="true"></i>local · ollama · no api keys</span>
+                    <h1>Ask your documents. <em>Nothing leaves</em> your machine.</h1>
+                    <p class="lede">
+                        Upload text, Markdown or PDF. Cortex builds its own semantic index and streams answers where
+                        every claim points at the passage it came from.
+                    </p>
+                    <div class="actions">
+                        <a class="btn primary" href="https://github.com/abhinand-codes/cortex">View source</a>
+                        <a class="btn" href="#run">Run it locally</a>
+                        <a class="btn" href="https://github.com/abhinand-codes/cortex#readme">README</a>
+                    </div>
 
-  <section id="index" aria-labelledby="idx-h">
-    <span class="label">The index</span>
-    <h2 id="idx-h">HNSW, written from scratch and checked against brute force</h2>
-    <div class="cols">
-      <div>
-        <p>Vectors are unit-normalised on the way in, so cosine similarity is a dot product. Each node's level comes from a hash of its chunk id, which makes rebuilds reproducible. Neighbours are chosen with the diversity heuristic from the HNSW paper. Defaults are <code>m=16</code>, <code>ef_construction=200</code>, <code>ef_search=64</code>.</p>
-        <p>IVF was the other candidate. It needs a training pass and goes stale as documents arrive, which is the wrong trade for a library you add to one file at a time. HNSW inserts incrementally, so a chunk is searchable the moment it is embedded.</p>
-        <p>The same SQLite rows are both the persistence format and the source for incremental inserts, so there is one code path, not two.</p>
-      </div>
-      <div class="card">
-        <h3>The proof</h3>
-        <p>The tests compare the index with an independent reference that shares no code: f64 arithmetic on raw vectors using the textbook formula.</p>
-        <div class="tablewrap">
-        <table>
-          <thead><tr><th>Test</th><th>Result</th></tr></thead>
-          <tbody>
-            <tr><td>Indexed vs brute force, 300 vectors, 40 queries</td><td>Same top-10, same order</td></tr>
-            <tr><td>Recall at scale, 1,500 vectors, 100 queries</td><td><b>recall@10 = 0.981</b></td></tr>
-            <tr><td>Insertion order</td><td>Same exact answer</td></tr>
-            <tr><td>Incremental insert</td><td>Searchable at once</td></tr>
-          </tbody>
-        </table>
-        </div>
-        <p style="margin:0;font-size:.9rem;color:var(--ink-2)">Mutation-checked: skipping normalisation fails 5 of 8 tests, and shrinking the beam to 1 drops recall to 0.083 and fails 3.</p>
-      </div>
-    </div>
-  </section>
+                    <div class="readouts" role="list" aria-label="Key figures">
+                        <div class="readout" role="listitem">
+                            <span class="label">vector libs</span>
+                            <span class="v">0<small>deps</small></span>
+                            <span class="n">HNSW written by hand, no vector-DB crate</span>
+                        </div>
+                        <div class="readout" role="listitem" style="--w: 98.1%">
+                            <span class="label">recall@10</span>
+                            <span class="v">0.981</span>
+                            <span class="n">vs exact brute force · 1,500 vectors</span>
+                            <div class="bar" aria-hidden="true"><b></b></div>
+                        </div>
+                        <div class="readout" role="listitem">
+                            <span class="label">cost / query</span>
+                            <span class="v">$0<small>.00</small></span>
+                            <span class="n">Ollama on your hardware</span>
+                        </div>
+                        <div class="readout" role="listitem">
+                            <span class="label">tests</span>
+                            <span class="v">59<small>+23</small></span>
+                            <span class="n">rust + frontend, passing at last run</span>
+                        </div>
+                    </div>
+                </div>
 
-  <section id="chat" aria-labelledby="chat-h">
-    <span class="label">Chat and streaming</span>
-    <h2 id="chat-h">Sources first, then the words</h2>
-    <div class="measure">
-      <p>A question embeds with the query prefix, the index returns the nearest passages, and the endpoint streams Server-Sent Events: <code>sources</code> first, then <code>token</code> events, then <code>done</code>. The sources arrive before the model says anything, so the panel beside the answer is already populated when the first word lands.</p>
-      <p>SSE rather than WebSockets or Reverb because the traffic is one-way and request-scoped, and it works over plain HTTP with <code>fetch</code>. Citations like <code>[1]</code> in the answer are buttons that scroll to and highlight the passage.</p>
-    </div>
-    <div class="shots">
-      <figure>
-        <img src="img/answer.png" width="1568" height="716" alt="Cortex's Ask screen. The answer to 'How long is the gestation period of a wolf?' reads 62 to 75 days with a citation badge. The right-hand panel shows the cited Wolf article passage, highlighted, with its match score of 0.86." loading="lazy">
-        <figcaption>An answer with its citation open. The panel shows the passage, its byte range in the source document, and its match score.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/ask-empty.png" width="1340" height="600" alt="The empty Ask screen: a serif headline, 'Ask anything about your 5 documents', four suggested questions, and a side panel reading 'Passages appear here'." loading="lazy">
-        <figcaption>The empty state, with suggestions drawn from the library. The interface is responsive, with a bottom sheet for sources on phones, and has a full light theme.</figcaption>
-      </figure>
-    </div>
-  </section>
+                <section aria-labelledby="demo-h" class="fade">
+                    <div class="sec-head"><span class="label">01 / demo</span></div>
+                    <h2 id="demo-h">One question, start to finish</h2>
+                    <figure>
+                        <video
+                            controls
+                            muted
+                            loop
+                            playsinline
+                            preload="metadata"
+                            poster="img/poster.jpg"
+                            aria-describedby="demo-cap"
+                        >
+                            <source src="img/demo.mp4" type="video/mp4" />
+                            Your browser can't play this clip. The stills below show the same screens.
+                        </video>
+                        <figcaption id="demo-cap">
+                            Real recording of the app, with the idle waits cut short: a question is asked, five passages
+                            are retrieved, the answer streams in, and clicking its citation opens the exact passage.
+                            This is a warm run; on a CPU-only machine the first token takes 12 to 30&nbsp;s cold. The
+                            ingestion stepper is shown in the still below.
+                        </figcaption>
+                    </figure>
+                </section>
 
-  <section aria-labelledby="eval-h">
-    <span class="label">Honest numbers</span>
-    <h2 id="eval-h">What it gets right, and what it doesn't</h2>
-    <div class="measure">
-      <p>Tested on four real documents (Wikipedia articles on the red fox and on tides, <i>Alice's Adventures in Wonderland</i> from Project Gutenberg, and a 1997 GPO PDF) with five questions, graded separately for retrieval, answer and citation.</p>
-    </div>
-    <div class="tablewrap">
-    <table>
-      <thead><tr><th>Check</th><th>Baseline</th><th>After one prompt change</th></tr></thead>
-      <tbody>
-        <tr><td>Evidence in the top 5 passages</td><td>4 / 4</td><td>4 / 4</td></tr>
-        <tr><td>Answer correct</td><td>4 / 5</td><td>4 / 5, one partly</td></tr>
-        <tr><td>Citations point at the evidence</td><td>3 / 4</td><td>2 / 4, two partly</td></tr>
-        <tr><td>Refuses the unanswerable question</td><td>yes</td><td>yes</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <div class="note">
-      <p><b>Retrieval is strong; the 3B model is the weak link.</b> Five questions is far too few to claim a difference between prompts, and one answer still blends in a wrong detail. That is why every source is shown in full beside the answer. Method and raw results are in the <a href="https://github.com/abhinand-codes/cortex#evaluation">README</a>.</p>
-    </div>
-  </section>
+                <section id="architecture" aria-labelledby="arch-h" class="fade">
+                    <div class="sec-head"><span class="label">02 / architecture</span></div>
+                    <h2 id="arch-h">From file to cited answer</h2>
+                    <div class="measure">
+                        <p class="dim">
+                            Uploading a file starts a durable workflow on a queue worker. Each stage is a named step
+                            whose result is stored, so a failure partway through costs at most one batch of work, never
+                            the whole document.
+                        </p>
+                    </div>
+                    <ol class="flow">
+                        <li style="--i: 0">
+                            <span class="seg"></span><b>upload</b
+                            ><span class="d">Real byte progress in the browser</span>
+                        </li>
+                        <li style="--i: 1">
+                            <span class="seg"></span><b>extract</b
+                            ><span class="d">.txt, .md, .pdf with hyphenation and glyph cleanup</span>
+                        </li>
+                        <li style="--i: 2">
+                            <span class="seg"></span><b>chunk</b
+                            ><span class="d">~1,000 bytes, 200 overlap, split on paragraph then sentence</span>
+                        </li>
+                        <li style="--i: 3">
+                            <span class="seg"></span><b>embed</b
+                            ><span class="d">nomic-embed-text, one workflow step per 8 chunks</span>
+                        </li>
+                        <li style="--i: 4">
+                            <span class="seg"></span><b>index</b
+                            ><span class="d">Vectors in SQLite, pulled into the in-memory HNSW</span>
+                        </li>
+                        <li style="--i: 5">
+                            <span class="seg"></span><b>ready</b><span class="d">Searchable at once, no rebuild</span>
+                        </li>
+                    </ol>
 
-  <section id="run" aria-labelledby="run-h">
-    <span class="label">Run it</span>
-    <h2 id="run-h">There is no live demo, on purpose</h2>
-    <div class="note">
-      <p><b>This page can't chat.</b> Cortex answers by running models on your own machine through <a href="https://ollama.com">Ollama</a>. Hosting it would mean paying for inference, and the point of the project is that you don't. The recording and stills above are the real thing; to try it yourself, run it locally.</p>
-    </div>
-    <div class="cols">
-      <div>
-        <h3>You need</h3>
-        <ul class="tight">
-          <li>Rust and Node.js</li>
-          <li>The <a href="https://laravel.com/rust/docs/installation">Laravel CLI</a></li>
-          <li><a href="https://ollama.com/download">Ollama</a> with two models (about 2.3&nbsp;GB in total)</li>
-          <li>A CPU is enough. Expect 12 to 30&nbsp;s to the first token without a GPU.</li>
-        </ul>
-      </div>
-      <div>
-<pre><span class="c"># models</span>
-ollama pull nomic-embed-text
-ollama pull llama3.2
+                    <div class="shots">
+                        <div class="pair">
+                            <figure>
+                                <img
+                                    src="img/pipeline.png"
+                                    width="540"
+                                    height="90"
+                                    alt="A document row in the library showing six pipeline stages. Upload, extract and chunk are complete, embed is at 64 of 262 chunks, index and ready are pending."
+                                    loading="lazy"
+                                />
+                                <figcaption>
+                                    pipeline stepper on a real upload, embedding 64 of 262 chunks, read from server
+                                    state
+                                </figcaption>
+                            </figure>
+                            <div>
+                                <h3>Resumable by construction</h3>
+                                <p class="dim" style="margin-top: 6px">
+                                    One test makes the embedder fail partway through a 40-paragraph document, then
+                                    asserts that earlier batches ran exactly once and no chunk was embedded twice.
+                                    Embedding the whole file in a single step makes that test fail.
+                                </p>
+                                <p class="dim">
+                                    Failed steps retry with backoff. If they run out, the document is marked failed with
+                                    the reason and can resume from that step.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="index" aria-labelledby="idx-h" class="fade">
+                    <div class="sec-head"><span class="label">03 / index</span></div>
+                    <h2 id="idx-h">HNSW from scratch, checked against brute force</h2>
+                    <div class="cols">
+                        <div class="dim">
+                            <p>
+                                Vectors are unit-normalised on the way in, so cosine similarity is a dot product. Each
+                                node's level comes from a hash of its chunk id, which makes rebuilds reproducible.
+                                Neighbours are chosen with the diversity heuristic from the HNSW paper. Defaults:
+                                <code>m=16</code>, <code>ef_construction=200</code>, <code>ef_search=64</code>.
+                            </p>
+                            <p>
+                                IVF was the other candidate. It needs a training pass and goes stale as documents
+                                arrive, the wrong trade for a library you add to one file at a time. HNSW inserts
+                                incrementally, so a chunk is searchable the moment it is embedded.
+                            </p>
+                            <p>
+                                The same SQLite rows are both the persistence format and the source for incremental
+                                inserts: one code path, not two.
+                            </p>
+                        </div>
+                        <div class="panel card">
+                            <h3>The proof</h3>
+                            <p class="dim" style="margin-top: 6px">
+                                The tests compare the index with an independent reference that shares no code: f64
+                                arithmetic on raw vectors using the textbook formula.
+                            </p>
+                            <div class="tablewrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Test</th>
+                                            <th>Result</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Indexed vs brute force, 300 vectors, 40 queries</td>
+                                            <td class="m">same top-10, same order</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Recall at scale, 1,500 vectors, 100 queries</td>
+                                            <td><b>recall@10 = 0.981</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Insertion order</td>
+                                            <td class="m">same exact answer</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Incremental insert</td>
+                                            <td class="m">searchable at once</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="dim" style="margin: 12px 0 0; font-size: 13px">
+                                Mutation-checked: skipping normalisation fails 5 of 8 tests, and shrinking the beam to 1
+                                drops recall to 0.083 and fails 3.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="chat" aria-labelledby="chat-h" class="fade">
+                    <div class="sec-head"><span class="label">04 / chat</span></div>
+                    <h2 id="chat-h">Sources first, then the words</h2>
+                    <div class="measure dim">
+                        <p>
+                            A question embeds with the query prefix, the index returns the nearest passages, and the
+                            endpoint streams Server-Sent Events: <code>sources</code> first, then
+                            <code>token</code> events, then <code>done</code>. The sources arrive before the model says
+                            anything, so the panel beside the answer is already populated when the first word lands.
+                        </p>
+                        <p>
+                            SSE rather than WebSockets or Reverb because the traffic is one-way and request-scoped, and
+                            it works over plain HTTP with <code>fetch</code>. Citations like <code>[1]</code> in the
+                            answer are buttons that scroll to and highlight the passage.
+                        </p>
+                    </div>
+                    <div class="shots">
+                        <figure>
+                            <img
+                                src="img/answer.png"
+                                width="1568"
+                                height="659"
+                                alt="Cortex's Ask screen. An answer with a citation badge; the right-hand panel shows the cited passage highlighted, with its byte range and match score."
+                                loading="lazy"
+                            />
+                            <figcaption>
+                                answer with its citation open: passage text, byte range in the source, cosine match
+                                score
+                            </figcaption>
+                        </figure>
+                        <figure>
+                            <img
+                                src="img/answer-light.png"
+                                width="1568"
+                                height="659"
+                                alt="The same answer screen in the light theme: white panels, the same amber citation badge and monospace source labels."
+                                loading="lazy"
+                            />
+                            <figcaption>
+                                the same screen in the light theme, which is secondary: same tokens, inverted
+                            </figcaption>
+                        </figure>
+                        <figure>
+                            <img
+                                src="img/ask-empty.png"
+                                width="1568"
+                                height="659"
+                                alt="The empty Ask screen: a headline, suggested questions drawn from the library, and a side panel reading 'Passages appear here'."
+                                loading="lazy"
+                            />
+                            <figcaption>
+                                empty state with suggestions from the library; responsive, with a bottom sheet for
+                                sources on phones
+                            </figcaption>
+                        </figure>
+                    </div>
+                </section>
+
+                <section aria-labelledby="eval-h" class="fade">
+                    <div class="sec-head"><span class="label">05 / evaluation</span></div>
+                    <h2 id="eval-h">What it gets right, and what it doesn't</h2>
+                    <div class="measure dim">
+                        <p>
+                            Tested on four real documents (Wikipedia on the red fox and on tides,
+                            <i>Alice's Adventures in Wonderland</i> from Project Gutenberg, a 1997 GPO PDF) with five
+                            questions, graded separately for retrieval, answer and citation.
+                        </p>
+                    </div>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Check</th>
+                                    <th>Baseline</th>
+                                    <th>After one prompt change</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Evidence in the top 5 passages</td>
+                                    <td class="m">4 / 4</td>
+                                    <td class="m">4 / 4</td>
+                                </tr>
+                                <tr>
+                                    <td>Answer correct</td>
+                                    <td class="m">4 / 5</td>
+                                    <td class="m">4 / 5, one partly</td>
+                                </tr>
+                                <tr>
+                                    <td>Citations point at the evidence</td>
+                                    <td class="m">3 / 4</td>
+                                    <td class="m">2 / 4, two partly</td>
+                                </tr>
+                                <tr>
+                                    <td>Refuses the unanswerable question</td>
+                                    <td class="m">yes</td>
+                                    <td class="m">yes</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="note">
+                        <p>
+                            <b>Retrieval is strong; the 3B model is the weak link.</b> Five questions is far too few to
+                            claim a difference between prompts, and one answer still blends in a wrong detail. That is
+                            why every source is shown in full beside the answer. Method and raw results are in the
+                            <a href="https://github.com/abhinand-codes/cortex#evaluation">README</a>.
+                        </p>
+                    </div>
+                </section>
+
+                <section id="run" aria-labelledby="run-h" class="fade">
+                    <div class="sec-head"><span class="label">06 / run it</span></div>
+                    <h2 id="run-h">There is no live demo, on purpose</h2>
+                    <div class="note">
+                        <p>
+                            <b>This page can't chat.</b> Cortex answers by running models on your own machine through
+                            <a href="https://ollama.com">Ollama</a>. Hosting it would mean paying for inference, and the
+                            point is that you don't. The recording and stills above are the real thing; to try it
+                            yourself, run it locally.
+                        </p>
+                    </div>
+                    <div class="cols">
+                        <div>
+                            <h3>Requirements</h3>
+                            <ul class="tight dim" style="margin-top: 8px">
+                                <li>Rust and Node.js</li>
+                                <li>
+                                    The
+                                    <a href="https://laravel.com/rust/docs/installation#installing-the-laravel-cli"
+                                        >Laravel CLI</a
+                                    >
+                                </li>
+                                <li>
+                                    <a href="https://ollama.com/download">Ollama</a> with two models, about 2.3&nbsp;GB
+                                    in total
+                                </li>
+                                <li>A CPU is enough. Expect 12 to 30&nbsp;s to the first token without a GPU.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <pre><span class="c"># models</span>
+<span class="p">$ </span>ollama pull nomic-embed-text
+<span class="p">$ </span>ollama pull llama3.2
 
 <span class="c"># app</span>
-git clone https://github.com/abhinand-codes/cortex
-cd cortex
-laravel migrate
-laravel dev   <span class="c"># http://localhost:8000</span></pre>
-      </div>
-    </div>
-    <div class="actions" style="margin-top:8px">
-      <a class="btn primary" href="https://github.com/abhinand-codes/cortex#running-it">Full instructions in the README</a>
-      <a class="btn" href="https://github.com/abhinand-codes/cortex">GitHub repository</a>
-    </div>
-  </section>
+<span class="p">$ </span>git clone https://github.com/abhinand-codes/cortex
+<span class="p">$ </span>cd cortex
+<span class="p">$ </span>laravel migrate
+<span class="p">$ </span>laravel dev   <span class="c"># http://localhost:8000</span></pre>
+                        </div>
+                    </div>
+                    <div class="actions" style="margin-top: 16px">
+                        <a class="btn primary" href="https://github.com/abhinand-codes/cortex#running-it"
+                            >Full instructions in the README</a
+                        >
+                        <a class="btn" href="https://github.com/abhinand-codes/cortex">GitHub repository</a>
+                    </div>
+                </section>
+            </div>
+        </main>
 
-</div>
-</main>
+        <footer>
+            <div class="wrap">
+                <span>cortex · laravel for rust · react · ollama</span>
+                <span><a href="https://github.com/abhinand-codes/cortex">github.com/abhinand-codes/cortex</a></span>
+            </div>
+        </footer>
 
-<footer>
-  <div class="wrap">
-    <span>Cortex · built on Laravel for Rust, React and Ollama</span>
-    <span><a href="https://github.com/abhinand-codes/cortex">github.com/abhinand-codes/cortex</a></span>
-  </div>
-</footer>
-</body>
+        <script>
+            (function () {
+                var root = document.documentElement;
+                var btn = document.getElementById('theme');
+                function label() {
+                    btn.textContent = root.dataset.theme;
+                    btn.setAttribute(
+                        'aria-label',
+                        'Switch to ' + (root.dataset.theme === 'dark' ? 'light' : 'dark') + ' theme',
+                    );
+                }
+                label();
+                btn.addEventListener('click', function () {
+                    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                    try {
+                        localStorage.setItem('cortex-theme', root.dataset.theme);
+                    } catch (e) {}
+                    label();
+                });
+
+                /* Fade each section in once as it scrolls into view. Without IntersectionObserver, show everything. */
+                var els = document.querySelectorAll('.fade');
+                if (!('IntersectionObserver' in window)) {
+                    els.forEach(function (e) {
+                        e.classList.add('visible');
+                    });
+                    return;
+                }
+                var io = new IntersectionObserver(
+                    function (entries) {
+                        entries.forEach(function (en) {
+                            if (en.isIntersecting) {
+                                en.target.classList.add('visible');
+                                io.unobserve(en.target);
+                            }
+                        });
+                    },
+                    { threshold: 0.08 },
+                );
+                els.forEach(function (e) {
+                    io.observe(e);
+                });
+            })();
+        </script>
+        <noscript
+            ><style>
+                .fade {
+                    opacity: 1 !important;
+                    transform: none !important;
+                }
+                .readout .bar b {
+                    width: var(--w);
+                }
+                .flow li .seg::after {
+                    transform: none;
+                }
+            </style></noscript
+        >
+    </body>
 </html>

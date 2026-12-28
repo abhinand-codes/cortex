@@ -50,7 +50,7 @@ export default function EngineBanner({ problem }: { problem: Problem }) {
     return (
         <div
             role="alert"
-            className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-bad/40 border-l-[3px] border-l-bad bg-bad-wash px-4 py-2.5 text-[13.5px] text-ink sm:px-6"
+            className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-bad/50 bg-bad-wash px-4 py-2 text-[13px] text-ink sm:px-6"
         >
             <strong className="font-semibold text-bad">{problem.title}</strong>
             <span className="text-ink-2">{problem.detail}</span>

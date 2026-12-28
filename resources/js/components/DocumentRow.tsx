@@ -9,7 +9,7 @@ const KIND_LABEL: Record<Doc['kind'], string> = { txt: 'TXT', md: 'MD', pdf: 'PD
 function Kind({ label, tone = 'normal' }: { label: string; tone?: 'normal' | 'bad' }) {
     return (
         <span
-            className={`flex h-9 w-11 shrink-0 items-center justify-center border font-mono text-[11px] font-semibold tracking-wider ${
+            className={`flex h-7 w-10 shrink-0 items-center justify-center rounded-sm border font-mono text-[10px] font-semibold tracking-wider ${
                 tone === 'bad' ? 'border-bad/60 text-bad' : 'border-edge text-ink-2'
             }`}
             aria-hidden
@@ -25,18 +25,15 @@ export function DocumentRow({ doc, onRemove }: { doc: Doc; onRemove: (id: number
     const working = !isFinished(doc);
 
     return (
-        <li className="animate-[rise_0.3s_ease-out] border-b border-rule py-4 last:border-b-0">
-            <div className="flex items-start gap-3.5">
+        <li className="animate-[rise_0.25s_ease-out] px-4 py-3">
+            <div className="flex items-start gap-3">
                 <Kind label={KIND_LABEL[doc.kind]} tone={failed ? 'bad' : 'normal'} />
 
                 <div className="min-w-0 flex-1">
-                    <h3
-                        className="truncate font-serif text-[1.15rem] font-medium leading-snug text-ink"
-                        title={doc.name}
-                    >
+                    <h3 className="truncate font-mono text-[13.5px] font-medium leading-snug text-ink" title={doc.name}>
                         {doc.name}
                     </h3>
-                    <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-[12px] text-ink-3">
+                    <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-[11.5px] text-ink-3">
                         <span>{bytes(doc.size_bytes)}</span>
                         {doc.chunk_count > 0 && <span>{plural(doc.chunk_count, 'chunk')}</span>}
                         <span>{ago(doc.created_at)}</span>
@@ -60,7 +57,7 @@ export function DocumentRow({ doc, onRemove }: { doc: Doc; onRemove: (id: number
                             <button
                                 type="button"
                                 onClick={() => onRemove(doc.id)}
-                                className="border border-bad bg-bad px-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-sheet"
+                                className="rounded-sm border border-bad bg-bad px-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-paper"
                             >
                                 Remove
                             </button>
@@ -86,7 +83,7 @@ export function DocumentRow({ doc, onRemove }: { doc: Doc; onRemove: (id: number
             </div>
 
             {working && (
-                <div className="mt-3.5 pl-[3.625rem]">
+                <div className="mt-3 pl-[3.25rem]">
                     <PipelineGauge doc={doc} />
                     {doc.status === 'queued' && (
                         <p className="mt-2 font-mono text-[12px] text-ink-3">
@@ -99,7 +96,7 @@ export function DocumentRow({ doc, onRemove }: { doc: Doc; onRemove: (id: number
             {failed && (
                 <div
                     role="alert"
-                    className="mt-3 border-l-[3px] border-bad bg-bad-wash py-2 pl-3 pr-3 sm:ml-[3.625rem]"
+                    className="mt-3 rounded-sm border border-bad/50 bg-bad-wash px-3 py-2 sm:ml-[3.25rem]"
                 >
                     <p className="text-[13.5px] leading-snug text-ink">{doc.error ?? 'Ingestion failed.'}</p>
                     <PipelineGauge doc={doc} />
@@ -116,8 +113,8 @@ export function UploadRow({ upload, onDismiss }: { upload: Upload; onDismiss: (k
     const failed = upload.error !== null;
 
     return (
-        <li className="animate-[rise_0.3s_ease-out] border-b border-rule py-4">
-            <div className="flex items-start gap-3.5">
+        <li className="animate-[rise_0.25s_ease-out] px-4 py-3">
+            <div className="flex items-start gap-3">
                 <Kind
                     label={(upload.name.split('.').pop() ?? '?').slice(0, 4).toUpperCase()}
                     tone={failed ? 'bad' : 'normal'}
@@ -125,7 +122,7 @@ export function UploadRow({ upload, onDismiss }: { upload: Upload; onDismiss: (k
 
                 <div className="min-w-0 flex-1">
                     <h3
-                        className="truncate font-serif text-[1.15rem] font-medium leading-snug text-ink"
+                        className="truncate font-mono text-[13.5px] font-medium leading-snug text-ink"
                         title={upload.name}
                     >
                         {upload.name}
@@ -147,12 +144,12 @@ export function UploadRow({ upload, onDismiss }: { upload: Upload; onDismiss: (k
             {failed ? (
                 <p
                     role="alert"
-                    className="mt-3 border-l-[3px] border-bad bg-bad-wash py-2 pl-3 text-[13.5px] text-ink sm:ml-[3.625rem]"
+                    className="mt-3 rounded-sm border border-bad/50 bg-bad-wash px-3 py-2 text-[13px] text-ink sm:ml-[3.25rem]"
                 >
                     {upload.error}
                 </p>
             ) : (
-                <div className="mt-3.5 pl-[3.625rem]">
+                <div className="mt-3 pl-[3.25rem]">
                     <PipelineGauge uploading={upload.progress} />
                 </div>
             )}
@@ -162,8 +159,8 @@ export function UploadRow({ upload, onDismiss }: { upload: Upload; onDismiss: (k
 
 export function DocumentSkeleton() {
     return (
-        <li className="flex items-start gap-3.5 border-b border-rule py-4 last:border-b-0" aria-hidden>
-            <div className="skeleton h-9 w-11 shrink-0" />
+        <li className="flex items-start gap-3 px-4 py-3" aria-hidden>
+            <div className="skeleton h-7 w-10 shrink-0 rounded-sm" />
             <div className="flex-1 space-y-2.5 pt-0.5">
                 <div className="skeleton h-4 w-2/5 rounded-sm" />
                 <div className="skeleton h-3 w-1/4 rounded-sm" />

@@ -17,11 +17,11 @@ const WIDE = '(min-width: 1280px)';
 function Skeleton() {
     return (
         <div aria-busy="true" aria-label="Loading" className="mx-auto max-w-3xl space-y-4 px-4 py-14 sm:px-8">
-            <div className="skeleton h-9 w-2/3 rounded-sm" />
+            <div className="skeleton h-8 w-2/3 rounded-sm" />
             <div className="skeleton h-4 w-1/2 rounded-sm" />
             <div className="flex gap-2 pt-4">
-                <div className="skeleton h-9 w-44 rounded-sm" />
-                <div className="skeleton h-9 w-36 rounded-sm" />
+                <div className="skeleton h-8 w-44 rounded-sm" />
+                <div className="skeleton h-8 w-36 rounded-sm" />
             </div>
         </div>
     );
@@ -29,18 +29,18 @@ function Skeleton() {
 
 function NothingToAsk() {
     return (
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-8 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-14">
             <p className="label">Ask</p>
-            <h1 className="mt-2 font-serif text-[2.1rem] font-medium leading-tight tracking-tight text-ink sm:text-[2.7rem]">
+            <h1 className="mt-2 text-[1.5rem] font-semibold leading-tight tracking-tight text-ink sm:text-[1.9rem]">
                 There is nothing to ask about yet.
             </h1>
-            <p className="mt-4 max-w-prose text-[16px] leading-relaxed text-ink-2">
+            <p className="mt-3 max-w-prose text-[14px] leading-relaxed text-ink-2">
                 Cortex answers from your own documents, and only from them. Add one and, once it has been indexed,
                 questions get answers with the exact passages cited.
             </p>
             <Link
                 href="/library"
-                className="mt-7 inline-block border border-signal-fill bg-signal-fill px-5 py-2.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-on-signal hover:brightness-95"
+                className="mt-6 inline-block rounded-sm border border-signal-fill bg-signal-fill px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-on-signal hover:brightness-95"
             >
                 Add a document
             </Link>
@@ -52,18 +52,18 @@ function Greeting({ ready, docs, onAsk }: { ready: number; docs: Doc[] | null; o
     const names = (docs ?? []).filter((doc) => doc.status === 'ready').slice(0, 3);
 
     return (
-        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-8 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-14">
             <p className="label">Ask</p>
-            <h1 className="mt-2 font-serif text-[2.1rem] font-medium leading-[1.1] tracking-tight text-ink sm:text-[2.9rem]">
+            <h1 className="mt-2 text-[1.5rem] font-semibold leading-[1.15] tracking-tight text-ink sm:text-[1.9rem]">
                 Ask anything about
                 <br className="hidden sm:block" /> your {plural(ready, 'document')}.
             </h1>
-            <p className="mt-4 max-w-prose text-[16px] leading-relaxed text-ink-2">
+            <p className="mt-3 max-w-prose text-[14px] leading-relaxed text-ink-2">
                 Answers come only from what you have added, with the passages they rest on listed beside them.
             </p>
 
             {names.length > 0 && (
-                <div className="mt-8">
+                <div className="mt-6">
                     <p className="label mb-2.5">Try</p>
                     <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                         {names
@@ -77,7 +77,7 @@ function Greeting({ ready, docs, onAsk }: { ready: number; docs: Doc[] | null; o
                                     <button
                                         type="button"
                                         onClick={() => onAsk(question)}
-                                        className="w-full border border-edge px-3 py-2 text-left text-[14px] text-ink hover:border-signal-fill hover:bg-signal-wash sm:w-auto"
+                                        className="w-full rounded-sm border border-edge px-3 py-1.5 text-left font-mono text-[12.5px] text-ink hover:border-signal-fill hover:bg-signal-wash sm:w-auto"
                                     >
                                         {question}
                                     </button>
@@ -185,11 +185,7 @@ function Chat({ chatModel }: { chatModel: string }) {
                         </div>
                     )}
 
-                    <div
-                        ref={scroller}
-                        onScroll={onScroll}
-                        className="dot-grid scroll-quiet min-h-0 flex-1 overflow-y-auto"
-                    >
+                    <div ref={scroller} onScroll={onScroll} className="scroll-quiet min-h-0 flex-1 overflow-y-auto">
                         {exchanges.length === 0 ? (
                             ready === null ? (
                                 <Skeleton />
@@ -234,7 +230,7 @@ function Chat({ chatModel }: { chatModel: string }) {
                 </section>
 
                 <aside
-                    className="hidden w-[25rem] shrink-0 border-l border-rule bg-sheet xl:block"
+                    className="hidden w-[24rem] shrink-0 border-l border-rule bg-sheet xl:block"
                     aria-label="Sources"
                 >
                     {panel}

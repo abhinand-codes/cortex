@@ -40,7 +40,7 @@ function Waiting({ exchange, model, now }: { exchange: Exchange; model: string; 
             {!searching && (
                 <div aria-hidden className="mt-4 space-y-3">
                     {['92%', '100%', '78%'].map((width) => (
-                        <div key={width} className="skeleton h-3.5 rounded-sm" style={{ width }} />
+                        <div key={width} className="skeleton h-3 rounded-sm" style={{ width }} />
                     ))}
                 </div>
             )}
@@ -90,12 +90,12 @@ export default function ExchangeView({
     };
 
     return (
-        <article className="animate-[rise_0.35s_ease-out] border-t border-rule py-6 first:border-t-0 sm:grid sm:grid-cols-[4.25rem_minmax(0,1fr)] sm:gap-x-5">
-            <h3 className="label mb-1.5 sm:mb-0 sm:pt-[0.55rem]">You</h3>
-            <p className="text-[1.08rem] font-semibold leading-snug text-ink">{exchange.question}</p>
+        <article className="animate-[rise_0.25s_ease-out] border-t border-rule py-5 first:border-t-0 sm:grid sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-x-4">
+            <h3 className="label mb-1.5 sm:mb-0 sm:pt-[0.3rem]">You</h3>
+            <p className="text-[15px] font-semibold leading-snug text-ink">{exchange.question}</p>
 
-            <h3 className="label mb-1.5 mt-6 sm:mb-0 sm:pt-[0.5rem]">Cortex</h3>
-            <div className="mt-6 min-w-0" aria-busy={active}>
+            <h3 className="label mb-1.5 mt-5 sm:mb-0 sm:pt-[0.3rem]">Cortex</h3>
+            <div className="mt-5 min-w-0" aria-busy={active}>
                 {waiting && <Waiting exchange={exchange} model={model} now={now} />}
 
                 {exchange.answer !== '' && (
@@ -114,7 +114,7 @@ export default function ExchangeView({
                 )}
 
                 {exchange.phase === 'error' && (
-                    <div role="alert" className="mt-3 border-l-[3px] border-bad bg-bad-wash px-3 py-3">
+                    <div role="alert" className="mt-3 rounded-sm border border-bad/50 bg-bad-wash px-3 py-3">
                         <p className="text-[14px] font-semibold text-bad">
                             {exchange.modelDown ? 'Ollama is not responding.' : 'The answer was interrupted.'}
                         </p>
@@ -122,7 +122,7 @@ export default function ExchangeView({
                         <button
                             type="button"
                             onClick={onRetry}
-                            className="mt-3 border border-ink px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
+                            className="mt-3 rounded-sm border border-ink px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
                         >
                             Ask again
                         </button>
@@ -141,7 +141,7 @@ export default function ExchangeView({
                                         onClick={() => onCite(source.n)}
                                         onMouseEnter={() => onHover(source.n)}
                                         onMouseLeave={() => onHover(null)}
-                                        className={`flex max-w-[15rem] items-baseline gap-1.5 border px-2 py-1 font-mono text-[11.5px] transition-colors hover:border-signal-fill hover:bg-signal-wash ${
+                                        className={`flex max-w-[15rem] items-baseline gap-1.5 rounded-sm border px-2 py-1 font-mono text-[11px] transition-colors hover:border-signal-fill hover:bg-signal-wash ${
                                             used ? 'border-signal/60 text-ink' : 'border-rule text-ink-3'
                                         }`}
                                         title={used ? 'Cited in the answer' : 'Retrieved, but not cited in the answer'}

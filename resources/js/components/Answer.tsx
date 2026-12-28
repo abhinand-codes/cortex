@@ -73,7 +73,7 @@ export default function Answer({ text, sources, streaming, activeSource, onCite,
         });
 
     return (
-        <div className={`font-serif text-[1.1rem] leading-[1.7] text-ink ${streaming ? 'caret-host' : ''}`}>
+        <div className={`text-[15px] leading-[1.65] text-ink ${streaming ? 'caret-host' : ''}`}>
             {blocks.map((block, index) => {
                 const last = index === blocks.length - 1;
                 const caret = streaming && last ? 'caret' : '';

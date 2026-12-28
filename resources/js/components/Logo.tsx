@@ -1,5 +1,5 @@
 /** Three linked points: a nearest-neighbour graph, which is what the index is. One is lit. */
-export function Mark({ className = 'size-6' }: { className?: string }) {
+export function Mark({ className = 'size-5' }: { className?: string }) {
     return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden className={className}>
             <path d="M5.5 17.5 12 6l6.5 9" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
@@ -13,9 +13,9 @@ export function Mark({ className = 'size-6' }: { className?: string }) {
 
 export default function Logo() {
     return (
-        <span className="inline-flex items-center gap-2.5 text-ink">
+        <span className="inline-flex items-center gap-2 text-ink">
             <Mark />
-            <span className="font-mono text-[17px] font-semibold tracking-tight">cortex</span>
+            <span className="font-mono text-[15px] font-semibold tracking-tight">cortex</span>
         </span>
     );
 }

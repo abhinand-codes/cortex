@@ -44,9 +44,9 @@ export default function Composer({ busy, model, blocked, offerLibrary = false, o
     };
 
     return (
-        <form onSubmit={submit} className="shrink-0 border-t border-rule bg-sheet px-3 pb-3 pt-3 sm:px-6 sm:pb-4">
+        <form onSubmit={submit} className="shrink-0 border-t border-rule bg-sheet px-3 pb-2.5 pt-2.5 sm:px-6">
             <div className="mx-auto max-w-3xl">
-                <div className="flex items-end gap-2 border border-edge bg-paper focus-within:border-signal focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-signal">
+                <div className="flex items-end gap-2 rounded-sm border border-edge bg-sunk focus-within:border-signal">
                     <label htmlFor="question" className="sr-only">
                         Your question
                     </label>
@@ -59,14 +59,14 @@ export default function Composer({ busy, model, blocked, offerLibrary = false, o
                         onKeyDown={onKeyDown}
                         maxLength={2000}
                         placeholder={blocked ?? 'Ask about your documents…'}
-                        className="max-h-[11.5rem] min-h-[3rem] flex-1 resize-none bg-transparent px-3 py-3 text-[16px] leading-snug text-ink outline-none placeholder:text-ink-3"
+                        className="max-h-[11.5rem] min-h-[2.75rem] flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] leading-snug text-ink outline-none placeholder:text-ink-3"
                     />
 
                     {busy ? (
                         <button
                             type="button"
                             onClick={onStop}
-                            className="m-1.5 shrink-0 border border-ink px-3.5 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
+                            className="m-1 shrink-0 rounded-sm border border-ink px-3 py-1.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
                         >
                             Stop
                         </button>
@@ -74,14 +74,14 @@ export default function Composer({ busy, model, blocked, offerLibrary = false, o
                         <button
                             type="submit"
                             disabled={!canSend}
-                            className="m-1.5 shrink-0 border border-signal-fill bg-signal-fill px-3.5 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-on-signal disabled:border-rule disabled:bg-sunk disabled:text-ink-3"
+                            className="m-1 shrink-0 rounded-sm border border-signal-fill bg-signal-fill px-3 py-1.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-on-signal disabled:border-rule disabled:bg-sunk disabled:text-ink-3"
                         >
                             Ask
                         </button>
                     )}
                 </div>
 
-                <p className="mt-2 flex flex-wrap justify-between gap-x-4 font-mono text-[11px] text-ink-3">
+                <p className="mt-1.5 flex flex-wrap justify-between gap-x-4 font-mono text-[11px] text-ink-3">
                     <span>
                         {model} · runs on this machine
                         {blocked && offerLibrary && (

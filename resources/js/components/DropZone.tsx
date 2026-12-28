@@ -35,10 +35,10 @@ export default function DropZone({
                 pick(event.dataTransfer.files);
             }}
             className={[
-                'ticks group relative block cursor-pointer border border-transparent text-center transition-colors',
+                'group relative block cursor-pointer rounded-sm border border-dashed text-center transition-colors',
                 'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal',
-                compact ? 'px-5 py-6' : 'px-5 py-10 sm:py-14',
-                dragging ? 'bg-signal-wash' : 'bg-sunk/70 hover:bg-sunk',
+                compact ? 'px-5 py-4' : 'px-5 py-8 sm:py-10',
+                dragging ? 'border-signal-fill bg-signal-wash' : 'border-edge bg-sunk hover:border-ink-3',
             ].join(' ')}
         >
             <input
@@ -52,19 +52,19 @@ export default function DropZone({
 
             <span className="label block !text-ink-2">{dragging ? 'Release to upload' : 'Add documents'}</span>
 
-            <span className="mt-3 block font-serif text-[1.6rem] leading-tight text-ink sm:text-[1.9rem]">
+            <span className="mt-2 block text-[16px] font-semibold leading-tight tracking-tight text-ink">
                 {dragging ? 'Drop them here' : 'Drag files here, or choose them'}
             </span>
 
-            <span className="mx-auto mt-3 block max-w-md font-mono text-[12px] leading-relaxed text-ink-3">
+            <span className="mx-auto mt-2 block max-w-md font-mono text-[11.5px] leading-relaxed text-ink-3">
                 .txt · .md · .pdf · up to {bytes(MAX_BYTES)} each
             </span>
 
-            <span className="mx-auto mt-1.5 block max-w-md text-[13px] text-ink-3">
+            <span className="mx-auto mt-1 block max-w-md text-[12.5px] text-ink-3">
                 Files are read and indexed on this machine. Nothing is sent anywhere else.
             </span>
 
-            <span className="mt-5 inline-block border border-ink bg-ink px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-paper group-hover:bg-signal-fill group-hover:text-on-signal sm:hidden">
+            <span className="mt-4 inline-block rounded-sm border border-ink bg-ink px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-wider text-paper group-hover:bg-signal-fill group-hover:text-on-signal sm:hidden">
                 Choose files
             </span>
         </label>
