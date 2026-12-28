@@ -1,3 +1,5 @@
+import { Library, MessageSquare } from 'lucide-react';
+import Icon from '@/components/Icon';
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import EngineBanner, { problemWith } from '@/components/EngineBanner';
@@ -8,8 +10,8 @@ import { StatusContext } from '@/hooks/statusContext';
 import { useStatus } from '@/hooks/useStatus';
 
 const NAV = [
-    { href: '/', label: 'Ask', hint: 'Chat with your documents' },
-    { href: '/library', label: 'Library', hint: 'Upload and manage documents' },
+    { href: '/', label: 'Ask', hint: 'Chat with your documents', icon: MessageSquare },
+    { href: '/library', label: 'Library', hint: 'Upload and manage documents', icon: Library },
 ];
 
 function Tabs({ path, className = '', vertical = false }: { path: string; className?: string; vertical?: boolean }) {
@@ -27,13 +29,14 @@ function Tabs({ path, className = '', vertical = false }: { path: string; classN
                                 title={item.hint}
                                 className={[
                                     vertical
-                                        ? 'flex items-baseline justify-between border-l-2 px-3 py-1.5 text-[13px]'
-                                        : 'flex h-12 items-center justify-center border-t-2 text-[13px]',
+                                        ? 'flex items-center gap-2.5 border-l-2 px-3 py-1.5 text-[13px]'
+                                        : 'flex h-12 items-center justify-center gap-2 border-t-2 text-[13px]',
                                     current
                                         ? 'border-signal-fill bg-sunk font-semibold text-ink'
                                         : 'border-transparent text-ink-2 hover:bg-sunk/60 hover:text-ink',
                                 ].join(' ')}
                             >
+                                <Icon icon={item.icon} />
                                 {item.label}
                             </Link>
                         </li>

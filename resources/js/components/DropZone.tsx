@@ -1,3 +1,5 @@
+import { FileUp } from 'lucide-react';
+import Icon from '@/components/Icon';
 import { useRef, useState, type DragEvent } from 'react';
 import { ACCEPTED, MAX_BYTES } from '@/hooks/useLibrary';
 import { bytes } from '@/lib/format';
@@ -48,6 +50,11 @@ export default function DropZone({
                 accept={ACCEPTED.map((extension) => `.${extension}`).join(',')}
                 onChange={(event) => pick(event.target.files)}
                 className="sr-only"
+            />
+
+            <Icon
+                icon={FileUp}
+                className="mx-auto mb-2 text-ink-3 transition-colors duration-200 group-hover:text-signal"
             />
 
             <span className="label block !text-ink-2">{dragging ? 'Release to upload' : 'Add documents'}</span>

@@ -1,3 +1,5 @@
+import { Check, Copy, TriangleAlert } from 'lucide-react';
+import Icon from '@/components/Icon';
 import { useEffect, useState } from 'react';
 import Answer from '@/components/Answer';
 import { isActive, type Exchange } from '@/hooks/useChat';
@@ -115,14 +117,15 @@ export default function ExchangeView({
 
                 {exchange.phase === 'error' && (
                     <div role="alert" className="mt-3 rounded-sm border border-bad/50 bg-bad-wash px-3 py-3">
-                        <p className="text-[14px] font-semibold text-bad">
+                        <p className="flex items-center gap-2 text-[14px] font-semibold text-bad">
+                            <Icon icon={TriangleAlert} />
                             {exchange.modelDown ? 'Ollama is not responding.' : 'The answer was interrupted.'}
                         </p>
                         <p className="mt-1 text-[14px] leading-snug text-ink-2">{exchange.error}</p>
                         <button
                             type="button"
                             onClick={onRetry}
-                            className="mt-3 rounded-sm border border-ink px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
+                            className="btn-lift mt-3 rounded-sm border border-ink px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
                         >
                             Ask again
                         </button>
@@ -186,7 +189,10 @@ export default function ExchangeView({
                                     onClick={() => void copy()}
                                     className="uppercase tracking-wider text-ink-2 hover:text-ink"
                                 >
-                                    {copied ? 'Copied' : 'Copy'}
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <Icon icon={copied ? Check : Copy} />
+                                        {copied ? 'Copied' : 'Copy'}
+                                    </span>
                                 </button>
                             )}
                         </span>

@@ -1,3 +1,5 @@
+import { ArrowUp, Square } from 'lucide-react';
+import Icon from '@/components/Icon';
 import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 
@@ -66,17 +68,23 @@ export default function Composer({ busy, model, blocked, offerLibrary = false, o
                         <button
                             type="button"
                             onClick={onStop}
-                            className="m-1 shrink-0 rounded-sm border border-ink px-3 py-1.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
+                            className="btn-lift m-1 shrink-0 rounded-sm border border-ink px-3 py-1.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
                         >
-                            Stop
+                            <span className="inline-flex items-center gap-1.5">
+                                Stop
+                                <Icon icon={Square} />
+                            </span>
                         </button>
                     ) : (
                         <button
                             type="submit"
                             disabled={!canSend}
-                            className="m-1 shrink-0 rounded-sm border border-signal-fill bg-signal-fill px-3 py-1.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-on-signal disabled:border-rule disabled:bg-sunk disabled:text-ink-3"
+                            className="btn-lift m-1 shrink-0 rounded-sm border border-signal-fill bg-signal-fill px-3 py-1.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-on-signal disabled:border-rule disabled:bg-sunk disabled:text-ink-3"
                         >
-                            Ask
+                            <span className="inline-flex items-center gap-1.5">
+                                Ask
+                                <Icon icon={ArrowUp} />
+                            </span>
                         </button>
                     )}
                 </div>

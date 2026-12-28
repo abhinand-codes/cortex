@@ -1,3 +1,5 @@
+import { CircleCheck, CircleX, Trash2 } from 'lucide-react';
+import Icon from '@/components/Icon';
 import { useState } from 'react';
 import PipelineGauge from '@/components/PipelineGauge';
 import { isFinished, type Upload } from '@/hooks/useLibrary';
@@ -42,13 +44,15 @@ export function DocumentRow({ doc, onRemove }: { doc: Doc; onRemove: (id: number
 
                 <div className="flex shrink-0 items-center gap-3">
                     {doc.status === 'ready' && (
-                        <span className="label !text-ok" aria-label="Ready">
-                            ● Ready
+                        <span className="label inline-flex items-center gap-1.5 !text-ok" aria-label="Ready">
+                            <Icon icon={CircleCheck} />
+                            Ready
                         </span>
                     )}
                     {failed && (
-                        <span className="label !text-bad" aria-label="Failed">
-                            ✕ Failed
+                        <span className="label inline-flex items-center gap-1.5 !text-bad" aria-label="Failed">
+                            <Icon icon={CircleX} />
+                            Failed
                         </span>
                     )}
 
@@ -73,10 +77,10 @@ export function DocumentRow({ doc, onRemove }: { doc: Doc; onRemove: (id: number
                         <button
                             type="button"
                             onClick={() => setConfirming(true)}
-                            className="px-1 py-1 font-mono text-[11px] uppercase tracking-wider text-ink-3 hover:text-bad"
+                            className="inline-flex rounded-sm p-1.5 text-ink-3 hover:bg-bad-wash hover:text-bad"
                             aria-label={`Remove ${doc.name}`}
                         >
-                            Remove
+                            <Icon icon={Trash2} />
                         </button>
                     )}
                 </div>

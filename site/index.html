@@ -19,6 +19,13 @@
             rel="icon"
             href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0f'/%3E%3Cpath d='M16 6 26 25H6Z' fill='none' stroke='%23ffb224' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E"
         />
+        <link
+            rel="preload"
+            href="fonts/space-grotesk-latin-wght-normal.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
         <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link
             rel="preload"
@@ -38,6 +45,13 @@
             document.documentElement.classList.add('js');
         </script>
         <style>
+            /* Self-hosted. Space Grotesk for headings, Inter for prose, JetBrains Mono for anything technical or numeric. */
+            @font-face {
+                font-family: 'Space Grotesk';
+                src: url(fonts/space-grotesk-latin-wght-normal.woff2) format('woff2');
+                font-weight: 300 700;
+                font-display: swap;
+            }
             @font-face {
                 font-family: 'Inter';
                 src: url(fonts/inter-latin-wght-normal.woff2) format('woff2');
@@ -59,6 +73,7 @@
                 --sunk: #07070b;
                 --rule: #1f1f29;
                 --edge: #5f5f72;
+                --hover: #8a8aa0;
                 --ink: #ededf2;
                 --ink-2: #a6a6b4;
                 --ink-3: #858598;
@@ -74,6 +89,7 @@
                 --sunk: #eeeef2;
                 --rule: #dcdce4;
                 --edge: #8a8a9a;
+                --hover: #4a4a58;
                 --ink: #14141a;
                 --ink-2: #43434f;
                 --ink-3: #5c5c6c;
@@ -84,9 +100,11 @@
             }
             :root {
                 --fill: #ffb224;
+                --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
                 --sans: 'Inter', system-ui, sans-serif;
                 --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
                 --r: 4px;
+                --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
             }
 
             * {
@@ -94,7 +112,7 @@
             }
             html {
                 scroll-behavior: smooth;
-                scroll-padding-top: 56px;
+                scroll-padding-top: 60px;
             }
             body {
                 margin: 0;
@@ -112,6 +130,9 @@
                 color: var(--signal);
                 text-underline-offset: 3px;
                 text-decoration-thickness: 1px;
+                transition:
+                    text-decoration-thickness 0.2s var(--ease),
+                    color 0.2s var(--ease);
             }
             a:hover {
                 text-decoration-thickness: 2px;
@@ -138,6 +159,18 @@
                 z-index: 9;
             }
 
+            /* Icons: one set (Lucide), one size, one stroke. */
+            .i {
+                width: 18px;
+                height: 18px;
+                flex: none;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 1.5;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
             /* type */
             .label {
                 font: 500 11px/1.2 var(--mono);
@@ -149,19 +182,22 @@
             h2,
             h3 {
                 margin: 0;
+                font-family: var(--display);
                 font-weight: 600;
                 letter-spacing: -0.02em;
-                line-height: 1.12;
+                line-height: 1.1;
             }
             h1 {
-                font-size: clamp(2.1rem, 5.6vw, 3.4rem);
+                font-size: clamp(2.2rem, 5.8vw, 3.6rem);
+                font-weight: 700;
+                letter-spacing: -0.03em;
             }
             h2 {
-                font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+                font-size: clamp(1.45rem, 2.8vw, 1.9rem);
                 margin: 0.45rem 0 0.8rem;
             }
             h3 {
-                font-size: 1rem;
+                font-size: 1.05rem;
                 letter-spacing: -0.01em;
             }
             p {
@@ -201,7 +237,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                height: 48px;
+                height: 52px;
             }
             .brand {
                 display: flex;
@@ -218,29 +254,33 @@
             nav {
                 display: flex;
                 align-items: center;
-                gap: 18px;
+                gap: 20px;
             }
             nav a {
+                position: relative;
                 font: 500 12px var(--mono);
                 color: var(--ink-2);
                 text-decoration: none;
+                padding: 4px 0;
+                transition: color 0.2s var(--ease);
+            }
+            nav a::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 1px;
+                background: var(--signal);
+                transform: scaleX(0);
+                transform-origin: left;
+                transition: transform 0.25s var(--ease);
             }
             nav a:hover {
                 color: var(--ink);
             }
-            .theme {
-                font: 500 11px var(--mono);
-                color: var(--ink-2);
-                background: none;
-                border: 1px solid var(--rule);
-                border-radius: var(--r);
-                padding: 4px 8px;
-                cursor: pointer;
-                letter-spacing: 0.04em;
-            }
-            .theme:hover {
-                color: var(--ink);
-                border-color: var(--edge);
+            nav a:hover::after {
+                transform: scaleX(1);
             }
             @media (max-width: 700px) {
                 nav a.opt {
@@ -248,13 +288,56 @@
                 }
             }
 
+            /* theme toggle: sun and moon stacked, swapping with a rotate and fade */
+            .theme {
+                position: relative;
+                width: 36px;
+                height: 36px;
+                display: grid;
+                place-items: center;
+                color: var(--ink-2);
+                background: none;
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                cursor: pointer;
+                transition:
+                    color 0.2s var(--ease),
+                    border-color 0.2s var(--ease);
+            }
+            .theme:hover {
+                color: var(--ink);
+                border-color: var(--hover);
+            }
+            .theme .i {
+                position: absolute;
+                transition:
+                    transform 0.3s var(--ease),
+                    opacity 0.3s var(--ease);
+            }
+            :root[data-theme='dark'] .theme .sun {
+                opacity: 0;
+                transform: rotate(90deg) scale(0.5);
+            }
+            :root[data-theme='dark'] .theme .moon {
+                opacity: 1;
+                transform: none;
+            }
+            :root[data-theme='light'] .theme .moon {
+                opacity: 0;
+                transform: rotate(-90deg) scale(0.5);
+            }
+            :root[data-theme='light'] .theme .sun {
+                opacity: 1;
+                transform: none;
+            }
+
             /* hero */
             .hero {
-                padding: 56px 0 36px;
+                padding: 56px 0 44px;
             }
             .status {
                 display: inline-flex;
-                gap: 8px;
+                gap: 9px;
                 align-items: center;
                 font: 500 11px var(--mono);
                 letter-spacing: 0.06em;
@@ -262,23 +345,58 @@
                 color: var(--ink-2);
                 border: 1px solid var(--rule);
                 border-radius: var(--r);
-                padding: 5px 9px;
+                padding: 6px 10px;
                 background: var(--sheet);
             }
-            .status i {
-                width: 6px;
-                height: 6px;
+            .pulse {
+                position: relative;
+                width: 8px;
+                height: 8px;
                 border-radius: 50%;
                 background: var(--ok);
-                display: inline-block;
+                flex: none;
+            }
+            .pulse::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: 50%;
+                background: var(--ok);
+                animation: ping 2.2s ease-out infinite;
+            }
+            @keyframes ping {
+                0% {
+                    transform: scale(1);
+                    opacity: 0.55;
+                }
+                80%,
+                100% {
+                    transform: scale(2.8);
+                    opacity: 0;
+                }
             }
             .hero h1 {
                 margin: 18px 0 14px;
-                max-width: 16ch;
+                max-width: 15ch;
             }
-            .hero h1 em {
-                font-style: normal;
+            .hero h1 .accent {
                 color: var(--signal);
+                display: inline-block;
+            }
+            .hero h1 .w {
+                display: inline-block;
+                animation: word 0.4s var(--ease) both;
+                animation-delay: calc(var(--w)*80ms + 200ms);
+            }
+            @keyframes word {
+                from {
+                    opacity: 0;
+                    transform: translateY(8px);
+                }
+                to {
+                    opacity: 1;
+                    transform: none;
+                }
             }
             .hero .lede {
                 font-size: 1.05rem;
@@ -287,101 +405,60 @@
                 max-width: 38rem;
                 margin: 0 0 22px;
             }
+
+            /* buttons: one primary (filled amber), the rest outline only */
             .actions {
                 display: flex;
                 flex-wrap: wrap;
-                gap: 8px;
+                gap: 10px;
             }
             .btn {
-                display: inline-block;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
                 font: 500 12.5px var(--mono);
-                padding: 9px 14px;
+                padding: 10px 14px;
                 border: 1px solid var(--edge);
                 border-radius: var(--r);
                 color: var(--ink);
                 text-decoration: none;
                 background: transparent;
+                transition:
+                    transform 0.2s var(--ease),
+                    border-color 0.2s var(--ease),
+                    color 0.2s var(--ease),
+                    background-color 0.2s var(--ease);
             }
             .btn:hover {
-                border-color: var(--ink-2);
+                transform: translateY(-2px);
+                border-color: var(--hover);
+                text-decoration: none;
+            }
+            .btn .i {
+                transition: transform 0.2s var(--ease);
+            }
+            .btn:hover .i {
+                transform: translate(1px, -1px);
+            }
+            .btn.down:hover .i {
+                transform: translateY(2px);
             }
             .btn.primary {
                 background: var(--fill);
                 border-color: var(--fill);
                 color: var(--on-signal);
                 font-weight: 600;
+                padding: 10px 16px;
             }
             .btn.primary:hover {
-                filter: brightness(0.95);
-            }
-
-            /* readouts */
-            .readouts {
-                display: grid;
-                grid-template-columns: repeat(4, 1fr);
-                margin-top: 36px;
-                border: 1px solid var(--rule);
-                border-radius: var(--r);
-                background: var(--sheet);
-                overflow: hidden;
-            }
-            .readout {
-                padding: 14px 16px;
-                border-right: 1px solid var(--rule);
-                min-width: 0;
-            }
-            .readout:last-child {
-                border-right: 0;
-            }
-            .readout .v {
-                display: block;
-                font: 500 clamp(1.5rem, 3.4vw, 2.1rem)/1.1 var(--mono);
-                letter-spacing: -0.03em;
-                margin: 10px 0 6px;
-                font-variant-numeric: tabular-nums;
-            }
-            .readout .v small {
-                font-size: 0.5em;
-                color: var(--ink-3);
-                letter-spacing: 0;
-                margin-left: 4px;
-                font-weight: 400;
-            }
-            .readout .n {
-                font: 400 11.5px/1.4 var(--mono);
-                color: var(--ink-3);
-            }
-            .readout .bar {
-                height: 2px;
-                background: var(--rule);
-                margin-top: 10px;
-            }
-            .readout .bar b {
-                display: block;
-                height: 100%;
                 background: var(--fill);
-                width: 0;
-                transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-            }
-            .visible .readout .bar b,
-            .no-js .readout .bar b {
-                width: var(--w);
-            }
-            @media (max-width: 820px) {
-                .readouts {
-                    grid-template-columns: 1fr 1fr;
-                }
-                .readout:nth-child(2) {
-                    border-right: 0;
-                }
-                .readout:nth-child(-n + 2) {
-                    border-bottom: 1px solid var(--rule);
-                }
+                border-color: var(--fill);
+                filter: brightness(1.07);
             }
 
             /* sections */
             section {
-                padding: 44px 0;
+                padding: 48px 0;
                 border-top: 1px solid var(--rule);
             }
             .cols {
@@ -397,32 +474,155 @@
             .measure {
                 max-width: 42rem;
             }
-            .sec-head {
-                display: flex;
-                align-items: baseline;
-                gap: 10px;
-            }
             .sec-head .label {
                 color: var(--signal);
             }
 
-            /* media */
-            figure {
-                margin: 0;
+            /* see it work */
+            .watch {
+                display: grid;
+                grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+                gap: 32px;
+                align-items: center;
+                margin-top: 18px;
             }
-            figure img,
-            figure video {
+            @media (max-width: 900px) {
+                .watch {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .video {
+                position: relative;
+            }
+            .video video {
                 display: block;
                 width: 100%;
                 height: auto;
                 border: 1px solid var(--rule);
                 border-radius: var(--r);
                 background: var(--sunk);
+                transition: border-color 0.2s var(--ease);
             }
+            .video:hover video {
+                border-color: var(--hover);
+            }
+            .steps {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                display: grid;
+                gap: 22px;
+            }
+            .step {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                gap: 4px 16px;
+                align-items: start;
+            }
+            .step .n {
+                font: 500 14px/1.9 var(--mono);
+                color: var(--signal);
+                letter-spacing: 0.04em;
+            }
+            .step .t {
+                font: 600 clamp(1.3rem, 2.4vw, 1.7rem)/1.18 var(--display);
+                letter-spacing: -0.02em;
+            }
+            .step .t .i {
+                width: 20px;
+                height: 20px;
+                vertical-align: -3px;
+                margin-right: 8px;
+                color: var(--ink-3);
+                transition: color 0.2s var(--ease);
+            }
+            .step:hover .t .i {
+                color: var(--signal);
+            }
+            .step .d {
+                grid-column: 2;
+                font-size: 13px;
+                color: var(--ink-3);
+            }
+            .note-cap,
             figcaption {
                 font: 400 12px/1.5 var(--mono);
                 color: var(--ink-3);
-                margin-top: 8px;
+                margin-top: 10px;
+            }
+
+            /* readouts */
+            .readouts {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 12px;
+                margin-top: 14px;
+            }
+            .readout {
+                padding: 14px 16px;
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                background: var(--sheet);
+                min-width: 0;
+                transition:
+                    transform 0.2s var(--ease),
+                    border-color 0.2s var(--ease);
+            }
+            .readout:hover {
+                transform: translateY(-3px);
+                border-color: var(--hover);
+            }
+            .readout .top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                color: var(--ink-3);
+            }
+            .readout .top .i {
+                transition: color 0.2s var(--ease);
+            }
+            .readout:hover .top .i {
+                color: var(--signal);
+            }
+            .readout .v {
+                display: block;
+                font: 500 clamp(1.5rem, 3.4vw, 2.1rem)/1.1 var(--mono);
+                letter-spacing: -0.03em;
+                margin: 12px 0 6px;
+                font-variant-numeric: tabular-nums;
+            }
+            .readout .v small {
+                font-size: 0.5em;
+                color: var(--ink-3);
+                letter-spacing: 0;
+                margin-left: 4px;
+                font-weight: 400;
+            }
+            .readout .n {
+                font: 400 11.5px/1.4 var(--mono);
+                color: var(--ink-3);
+            }
+            @media (max-width: 820px) {
+                .readouts {
+                    grid-template-columns: 1fr 1fr;
+                }
+            }
+
+            /* media */
+            figure {
+                margin: 0;
+            }
+            figure img {
+                display: block;
+                width: 100%;
+                height: auto;
+                border: 1px solid var(--rule);
+                border-radius: var(--r);
+                background: var(--sunk);
+                transition: border-color 0.2s var(--ease);
+            }
+            figure:hover img {
+                border-color: var(--hover);
             }
             .shots {
                 display: grid;
@@ -445,19 +645,16 @@
             .flow {
                 display: grid;
                 grid-template-columns: repeat(6, 1fr);
-                gap: 6px;
+                gap: 8px;
                 margin: 22px 0 4px;
                 padding: 0;
                 list-style: none;
             }
-            .flow li b {
-                display: block;
-                font: 500 11px var(--mono);
-                letter-spacing: 0.06em;
-                text-transform: uppercase;
-                margin-top: 8px;
-                color: var(--ink-3);
-                transition: color 0.3s;
+            .flow li {
+                transition: transform 0.2s var(--ease);
+            }
+            .flow li:hover {
+                transform: translateY(-2px);
             }
             .flow li .seg {
                 display: block;
@@ -476,6 +673,21 @@
                 transform-origin: left;
                 transition: transform 0.5s ease-out;
             }
+            .flow li b {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font: 500 11px var(--mono);
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                margin-top: 10px;
+                color: var(--ink-3);
+                transition: color 0.3s;
+            }
+            .flow li b .i {
+                width: 18px;
+                height: 18px;
+            }
             .flow li span.d {
                 display: block;
                 font-size: 12px;
@@ -484,12 +696,12 @@
                 margin-top: 4px;
             }
             .visible .flow li .seg::after,
-            .no-js .flow li .seg::after {
+            .flow.visible li .seg::after {
                 transform: scaleX(1);
                 transition-delay: calc(var(--i)*0.28s);
             }
             .visible .flow li b,
-            .no-js .flow li b {
+            .flow.visible li b {
                 color: var(--ink);
                 transition-delay: calc(var(--i)*0.28s);
             }
@@ -503,6 +715,10 @@
             /* cards, tables, notes, code */
             .card {
                 padding: 16px;
+                transition: border-color 0.2s var(--ease);
+            }
+            .card:hover {
+                border-color: var(--hover);
             }
             .card h3 {
                 margin-bottom: 6px;
@@ -525,6 +741,12 @@
                 letter-spacing: 0.06em;
                 text-transform: uppercase;
                 color: var(--ink-3);
+            }
+            tbody tr {
+                transition: background-color 0.2s var(--ease);
+            }
+            tbody tr:hover {
+                background: var(--sunk);
             }
             td.m,
             td b {
@@ -562,6 +784,10 @@
                 overflow-x: auto;
                 font: 400 12.5px/1.7 var(--mono);
                 margin: 0;
+                transition: border-color 0.2s var(--ease);
+            }
+            pre:hover {
+                border-color: var(--hover);
             }
             pre .c {
                 color: var(--ink-3);
@@ -590,31 +816,51 @@
                 justify-content: space-between;
             }
 
-            /* motion: functional only. Sections fade in once on scroll. */
-            .js .fade {
+            /* motion: functional only, 200 to 400ms, no bounce. Sections reveal once as they scroll into view. */
+            .js .reveal {
                 opacity: 0;
-                transform: translateY(6px);
+                transform: translateY(10px);
                 transition:
-                    opacity 0.45s ease-out,
-                    transform 0.45s ease-out;
+                    opacity 0.4s var(--ease),
+                    transform 0.4s var(--ease);
+                transition-delay: calc(var(--d, 0)*70ms);
             }
-            .js .fade.visible {
+            .js .reveal.visible {
                 opacity: 1;
                 transform: none;
+            }
+            .js .readout.reveal.visible:hover,
+            .js .flow li.reveal.visible:hover {
+                transition-delay: 0s;
             }
             @media (prefers-reduced-motion: reduce) {
                 html {
                     scroll-behavior: auto;
                 }
-                .js .fade {
+                .js .reveal {
                     opacity: 1;
                     transform: none;
                     transition: none;
                 }
-                .readout .bar b,
-                .flow li .seg::after,
-                .flow li b {
+                .hero h1 .w {
+                    animation: none;
+                }
+                .pulse::after {
+                    animation: none;
+                    opacity: 0;
+                }
+                .flow li .seg::after {
+                    transform: scaleX(1);
                     transition: none;
+                }
+                .flow li b {
+                    color: var(--ink);
+                    transition: none;
+                }
+                .btn:hover,
+                .readout:hover,
+                .flow li:hover {
+                    transform: none;
                 }
             }
         </style>
@@ -639,82 +885,202 @@
                     >cortex
                 </a>
                 <nav aria-label="Page">
+                    <a class="opt" href="#demo">see it work</a>
                     <a class="opt" href="#architecture">architecture</a>
                     <a class="opt" href="#index">index</a>
-                    <a class="opt" href="#chat">chat</a>
-                    <a href="#run">run it</a>
+                    <a class="opt" href="#run">run it</a>
                     <a href="https://github.com/abhinand-codes/cortex">github</a>
-                    <button class="theme" id="theme" type="button" aria-label="Switch theme">dark</button>
+                    <button class="theme" id="theme" type="button" aria-label="Switch theme">
+                        <svg class="i sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2" />
+                            <path d="M12 20v2" />
+                            <path d="m4.93 4.93 1.41 1.41" />
+                            <path d="m17.66 17.66 1.41 1.41" />
+                            <path d="M2 12h2" />
+                            <path d="M20 12h2" />
+                            <path d="m6.34 17.66-1.41 1.41" />
+                            <path d="m19.07 4.93-1.41 1.41" /></svg
+                        ><svg class="i moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                            <path
+                                d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+                            />
+                        </svg>
+                    </button>
                 </nav>
             </div>
         </header>
 
         <main id="main">
             <div class="wrap" id="top">
-                <div class="hero fade">
-                    <span class="status"><i aria-hidden="true"></i>local · ollama · no api keys</span>
-                    <h1>Ask your documents. <em>Nothing leaves</em> your machine.</h1>
+                <div class="hero">
+                    <span class="status"
+                        ><span class="pulse" aria-hidden="true"></span>local · ollama · no api keys</span
+                    >
+                    <h1>
+                        Ask your documents.
+                        <span class="accent" aria-label="Nothing leaves your machine."
+                            ><span class="w" style="--w: 0" aria-hidden="true">Nothing</span>
+                            <span class="w" style="--w: 1" aria-hidden="true">leaves</span>
+                            <span class="w" style="--w: 2" aria-hidden="true">your</span>
+                            <span class="w" style="--w: 3" aria-hidden="true">machine.</span></span
+                        >
+                    </h1>
                     <p class="lede">
                         Upload text, Markdown or PDF. Cortex builds its own semantic index and streams answers where
                         every claim points at the passage it came from.
                     </p>
                     <div class="actions">
-                        <a class="btn primary" href="https://github.com/abhinand-codes/cortex">View source</a>
-                        <a class="btn" href="#run">Run it locally</a>
-                        <a class="btn" href="https://github.com/abhinand-codes/cortex#readme">README</a>
-                    </div>
-
-                    <div class="readouts" role="list" aria-label="Key figures">
-                        <div class="readout" role="listitem">
-                            <span class="label">vector libs</span>
-                            <span class="v">0<small>deps</small></span>
-                            <span class="n">HNSW written by hand, no vector-DB crate</span>
-                        </div>
-                        <div class="readout" role="listitem" style="--w: 98.1%">
-                            <span class="label">recall@10</span>
-                            <span class="v">0.981</span>
-                            <span class="n">vs exact brute force · 1,500 vectors</span>
-                            <div class="bar" aria-hidden="true"><b></b></div>
-                        </div>
-                        <div class="readout" role="listitem">
-                            <span class="label">cost / query</span>
-                            <span class="v">$0<small>.00</small></span>
-                            <span class="n">Ollama on your hardware</span>
-                        </div>
-                        <div class="readout" role="listitem">
-                            <span class="label">tests</span>
-                            <span class="v">59<small>+23</small></span>
-                            <span class="n">rust + frontend, passing at last run</span>
-                        </div>
+                        <a class="btn primary" href="https://github.com/abhinand-codes/cortex"
+                            >View source
+                            <svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                <path d="M15 3h6v6" />
+                                <path d="M10 14 21 3" />
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg
+                        ></a>
+                        <a class="btn down" href="#run"
+                            >Run it locally
+                            <svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                <path d="M12 5v14" />
+                                <path d="m19 12-7 7-7-7" /></svg
+                        ></a>
+                        <a class="btn" href="https://github.com/abhinand-codes/cortex#readme"
+                            >README
+                            <svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                <path d="M15 3h6v6" />
+                                <path d="M10 14 21 3" />
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg
+                        ></a>
                     </div>
                 </div>
 
-                <section aria-labelledby="demo-h" class="fade">
-                    <div class="sec-head"><span class="label">01 / demo</span></div>
-                    <h2 id="demo-h">One question, start to finish</h2>
-                    <figure>
-                        <video
-                            controls
-                            muted
-                            loop
-                            playsinline
-                            preload="metadata"
-                            poster="img/poster.jpg"
-                            aria-describedby="demo-cap"
-                        >
-                            <source src="img/demo.mp4" type="video/mp4" />
-                            Your browser can't play this clip. The stills below show the same screens.
-                        </video>
-                        <figcaption id="demo-cap">
-                            Real recording of the app, with the idle waits cut short: a question is asked, five passages
-                            are retrieved, the answer streams in, and clicking its citation opens the exact passage.
-                            This is a warm run; on a CPU-only machine the first token takes 12 to 30&nbsp;s cold. The
-                            ingestion stepper is shown in the still below.
-                        </figcaption>
-                    </figure>
+                <section id="demo" aria-labelledby="demo-h" class="reveal">
+                    <div class="sec-head"><span class="label">01 / see it work</span></div>
+                    <h2 id="demo-h">See it work</h2>
+                    <div class="watch">
+                        <figure class="video">
+                            <video
+                                id="demo-video"
+                                autoplay
+                                muted
+                                loop
+                                playsinline
+                                preload="metadata"
+                                poster="img/poster.jpg"
+                                aria-describedby="demo-cap"
+                            >
+                                <source src="img/demo.mp4" type="video/mp4" />
+                                Your browser can't play this clip. The stills further down show the same screens.
+                            </video>
+                            <figcaption id="demo-cap">
+                                Real recording of the app, idle waits trimmed: a file is uploaded and moves through the
+                                stepper, then a question is answered with a citation open. The model took 41&nbsp;s on
+                                this CPU-only machine; the clip skips most of that wait.
+                            </figcaption>
+                        </figure>
+                        <ol class="steps">
+                            <li class="step reveal" style="--d: 1">
+                                <span class="n">01</span
+                                ><span class="t"
+                                    ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                        <path
+                                            d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                                        />
+                                        <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+                                        <path d="M12 12v6" />
+                                        <path d="m15 15-3-3-3 3" /></svg
+                                    >Point it at your files</span
+                                >
+                            </li>
+                            <li class="step reveal" style="--d: 2">
+                                <span class="n">02</span
+                                ><span class="t"
+                                    ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                        <ellipse cx="12" cy="5" rx="9" ry="3" />
+                                        <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+                                        <path d="M3 12a9 3 0 0 0 18 0" /></svg
+                                    >It builds its own search index, locally</span
+                                >
+                            </li>
+                            <li class="step reveal" style="--d: 3">
+                                <span class="n">03</span
+                                ><span class="t"
+                                    ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                        <path
+                                            d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
+                                        />
+                                        <path
+                                            d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"
+                                        /></svg
+                                    >Ask questions, get cited answers</span
+                                >
+                            </li>
+                        </ol>
+                    </div>
+
+                    <div class="readouts" role="list" aria-label="Key figures">
+                        <div class="readout reveal" role="listitem" style="--d: 1">
+                            <div class="top">
+                                <span class="label">vector libs</span
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <path d="M12 22V12" />
+                                    <path d="m16.5 14.5 5 5" />
+                                    <path d="m16.5 19.5 5-5" />
+                                    <path
+                                        d="M21 10.5V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l.13-.074"
+                                    />
+                                    <path d="M3.29 7 12 12l8.71-5" />
+                                    <path d="m7.5 4.27 8.997 5.148" />
+                                </svg>
+                            </div>
+                            <span class="v"
+                                ><span class="count" data-to="0" data-dec="0">0</span><small>deps</small></span
+                            >
+                            <span class="n">HNSW written by hand, no vector-DB crate</span>
+                        </div>
+                        <div class="readout reveal" role="listitem" style="--d: 2">
+                            <div class="top">
+                                <span class="label">recall@10</span
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <path
+                                        d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+                                    />
+                                    <path d="m9 12 2 2 4-4" />
+                                </svg>
+                            </div>
+                            <span class="v"><span class="count" data-to="0.981" data-dec="3">0.981</span></span>
+                            <span class="n">vs exact brute force · 1,500 vectors</span>
+                        </div>
+                        <div class="readout reveal" role="listitem" style="--d: 3">
+                            <div class="top">
+                                <span class="label">cost / query</span
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                                    <path d="M12 18V6" />
+                                </svg>
+                            </div>
+                            <span class="v">$<span class="count" data-to="0" data-dec="2">0.00</span></span>
+                            <span class="n">Ollama on your hardware</span>
+                        </div>
+                        <div class="readout reveal" role="listitem" style="--d: 4">
+                            <div class="top">
+                                <span class="label">tests passing</span
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <path d="M12 19h8" />
+                                    <path d="m4 17 6-6-6-6" />
+                                </svg>
+                            </div>
+                            <span class="v"
+                                ><span class="count" data-to="59" data-dec="0">59</span
+                                ><small>+<span class="count" data-to="23" data-dec="0">23</span></small></span
+                            >
+                            <span class="n">rust + frontend, at the last run</span>
+                        </div>
+                    </div>
                 </section>
 
-                <section id="architecture" aria-labelledby="arch-h" class="fade">
+                <section id="architecture" aria-labelledby="arch-h" class="reveal">
                     <div class="sec-head"><span class="label">02 / architecture</span></div>
                     <h2 id="arch-h">From file to cited answer</h2>
                     <div class="measure">
@@ -724,29 +1090,85 @@
                             the whole document.
                         </p>
                     </div>
-                    <ol class="flow">
+                    <ol class="flow reveal">
                         <li style="--i: 0">
-                            <span class="seg"></span><b>upload</b
+                            <span class="seg"></span
+                            ><b
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <path
+                                        d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                                    />
+                                    <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+                                    <path d="M12 12v6" />
+                                    <path d="m15 15-3-3-3 3" /></svg
+                                >upload</b
                             ><span class="d">Real byte progress in the browser</span>
                         </li>
                         <li style="--i: 1">
-                            <span class="seg"></span><b>extract</b
+                            <span class="seg"></span
+                            ><b
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <path
+                                        d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                                    />
+                                    <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+                                    <path d="M10 9H8" />
+                                    <path d="M16 13H8" />
+                                    <path d="M16 17H8" /></svg
+                                >extract</b
                             ><span class="d">.txt, .md, .pdf with hyphenation and glyph cleanup</span>
                         </li>
                         <li style="--i: 2">
-                            <span class="seg"></span><b>chunk</b
+                            <span class="seg"></span
+                            ><b
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <circle cx="6" cy="6" r="3" />
+                                    <path d="M8.12 8.12 12 12" />
+                                    <path d="M20 4 8.12 15.88" />
+                                    <circle cx="6" cy="18" r="3" />
+                                    <path d="M14.8 14.8 20 20" /></svg
+                                >chunk</b
                             ><span class="d">~1,000 bytes, 200 overlap, split on paragraph then sentence</span>
                         </li>
                         <li style="--i: 3">
-                            <span class="seg"></span><b>embed</b
+                            <span class="seg"></span
+                            ><b
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <path d="M12 20v2" />
+                                    <path d="M12 2v2" />
+                                    <path d="M17 20v2" />
+                                    <path d="M17 2v2" />
+                                    <path d="M2 12h2" />
+                                    <path d="M2 17h2" />
+                                    <path d="M2 7h2" />
+                                    <path d="M20 12h2" />
+                                    <path d="M20 17h2" />
+                                    <path d="M20 7h2" />
+                                    <path d="M7 20v2" />
+                                    <path d="M7 2v2" />
+                                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                                    <rect x="8" y="8" width="8" height="8" rx="1" /></svg
+                                >embed</b
                             ><span class="d">nomic-embed-text, one workflow step per 8 chunks</span>
                         </li>
                         <li style="--i: 4">
-                            <span class="seg"></span><b>index</b
+                            <span class="seg"></span
+                            ><b
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <ellipse cx="12" cy="5" rx="9" ry="3" />
+                                    <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+                                    <path d="M3 12a9 3 0 0 0 18 0" /></svg
+                                >index</b
                             ><span class="d">Vectors in SQLite, pulled into the in-memory HNSW</span>
                         </li>
                         <li style="--i: 5">
-                            <span class="seg"></span><b>ready</b><span class="d">Searchable at once, no rebuild</span>
+                            <span class="seg"></span
+                            ><b
+                                ><svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="m16 9-5.5 5.5L8 12" /></svg
+                                >ready</b
+                            ><span class="d">Searchable at once, no rebuild</span>
                         </li>
                     </ol>
 
@@ -756,13 +1178,12 @@
                                 <img
                                     src="img/pipeline.png"
                                     width="540"
-                                    height="90"
-                                    alt="A document row in the library showing six pipeline stages. Upload, extract and chunk are complete, embed is at 64 of 262 chunks, index and ready are pending."
+                                    height="92"
+                                    alt="A document row in the library showing six pipeline stages. Upload, extract and chunk are complete, embed is at 40 of 95 chunks, index and ready are pending."
                                     loading="lazy"
                                 />
                                 <figcaption>
-                                    pipeline stepper on a real upload, embedding 64 of 262 chunks, read from server
-                                    state
+                                    the real stepper on an upload, embedding 40 of 95 chunks, read from server state
                                 </figcaption>
                             </figure>
                             <div>
@@ -781,7 +1202,7 @@
                     </div>
                 </section>
 
-                <section id="index" aria-labelledby="idx-h" class="fade">
+                <section id="index" aria-labelledby="idx-h" class="reveal">
                     <div class="sec-head"><span class="label">03 / index</span></div>
                     <h2 id="idx-h">HNSW from scratch, checked against brute force</h2>
                     <div class="cols">
@@ -844,7 +1265,7 @@
                     </div>
                 </section>
 
-                <section id="chat" aria-labelledby="chat-h" class="fade">
+                <section id="chat" aria-labelledby="chat-h" class="reveal">
                     <div class="sec-head"><span class="label">04 / chat</span></div>
                     <h2 id="chat-h">Sources first, then the words</h2>
                     <div class="measure dim">
@@ -865,32 +1286,30 @@
                             <img
                                 src="img/answer.png"
                                 width="1568"
-                                height="659"
-                                alt="Cortex's Ask screen. An answer with a citation badge; the right-hand panel shows the cited passage highlighted, with its byte range and match score."
+                                height="716"
+                                alt="Cortex's Ask screen. The question 'When do neap tides result?' with a streamed answer citing sources 1, 2, 3 and 5; the right-hand panel shows passage 3 highlighted, with its byte range and match score."
                                 loading="lazy"
                             />
                             <figcaption>
-                                answer with its citation open: passage text, byte range in the source, cosine match
-                                score
+                                answer to a real question with citation 3 open: passage text, byte range in the source,
+                                cosine match score
                             </figcaption>
                         </figure>
                         <figure>
                             <img
                                 src="img/answer-light.png"
                                 width="1568"
-                                height="659"
+                                height="716"
                                 alt="The same answer screen in the light theme: white panels, the same amber citation badge and monospace source labels."
                                 loading="lazy"
                             />
-                            <figcaption>
-                                the same screen in the light theme, which is secondary: same tokens, inverted
-                            </figcaption>
+                            <figcaption>the same screen in the light theme: same tokens, inverted</figcaption>
                         </figure>
                         <figure>
                             <img
                                 src="img/ask-empty.png"
                                 width="1568"
-                                height="659"
+                                height="716"
                                 alt="The empty Ask screen: a headline, suggested questions drawn from the library, and a side panel reading 'Passages appear here'."
                                 loading="lazy"
                             />
@@ -902,7 +1321,7 @@
                     </div>
                 </section>
 
-                <section aria-labelledby="eval-h" class="fade">
+                <section aria-labelledby="eval-h" class="reveal">
                     <div class="sec-head"><span class="label">05 / evaluation</span></div>
                     <h2 id="eval-h">What it gets right, and what it doesn't</h2>
                     <div class="measure dim">
@@ -955,7 +1374,7 @@
                     </div>
                 </section>
 
-                <section id="run" aria-labelledby="run-h" class="fade">
+                <section id="run" aria-labelledby="run-h" class="reveal">
                     <div class="sec-head"><span class="label">06 / run it</span></div>
                     <h2 id="run-h">There is no live demo, on purpose</h2>
                     <div class="note">
@@ -981,7 +1400,7 @@
                                     <a href="https://ollama.com/download">Ollama</a> with two models, about 2.3&nbsp;GB
                                     in total
                                 </li>
-                                <li>A CPU is enough. Expect 12 to 30&nbsp;s to the first token without a GPU.</li>
+                                <li>A CPU is enough. Expect 12 to 40&nbsp;s to the first token without a GPU.</li>
                             </ul>
                         </div>
                         <div>
@@ -998,9 +1417,19 @@
                     </div>
                     <div class="actions" style="margin-top: 16px">
                         <a class="btn primary" href="https://github.com/abhinand-codes/cortex#running-it"
-                            >Full instructions in the README</a
-                        >
-                        <a class="btn" href="https://github.com/abhinand-codes/cortex">GitHub repository</a>
+                            >Full instructions in the README
+                            <svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                <path d="M15 3h6v6" />
+                                <path d="M10 14 21 3" />
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg
+                        ></a>
+                        <a class="btn" href="https://github.com/abhinand-codes/cortex"
+                            >GitHub repository
+                            <svg class="i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                <path d="M15 3h6v6" />
+                                <path d="M10 14 21 3" />
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg
+                        ></a>
                     </div>
                 </section>
             </div>
@@ -1008,7 +1437,9 @@
 
         <footer>
             <div class="wrap">
-                <span>cortex · laravel for rust · react · ollama</span>
+                <span
+                    >cortex · laravel for rust · react · ollama · icons by <a href="https://lucide.dev">Lucide</a></span
+                >
                 <span><a href="https://github.com/abhinand-codes/cortex">github.com/abhinand-codes/cortex</a></span>
             </div>
         </footer>
@@ -1016,9 +1447,11 @@
         <script>
             (function () {
                 var root = document.documentElement;
+                var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                /* Theme toggle. */
                 var btn = document.getElementById('theme');
                 function label() {
-                    btn.textContent = root.dataset.theme;
                     btn.setAttribute(
                         'aria-label',
                         'Switch to ' + (root.dataset.theme === 'dark' ? 'light' : 'dark') + ' theme',
@@ -1033,38 +1466,86 @@
                     label();
                 });
 
-                /* Fade each section in once as it scrolls into view. Without IntersectionObserver, show everything. */
-                var els = document.querySelectorAll('.fade');
+                /* Count-up: numbers run from 0 to their value once, when they scroll into view. */
+                var counts = [].slice.call(document.querySelectorAll('.count'));
+                function fmt(n, dec) {
+                    return n.toFixed(dec);
+                }
+                function run(el) {
+                    var to = parseFloat(el.dataset.to),
+                        dec = parseInt(el.dataset.dec, 10),
+                        t0 = null,
+                        dur = 1000;
+                    if (reduce || to === 0) {
+                        el.textContent = fmt(to, dec);
+                        return;
+                    }
+                    function tick(t) {
+                        if (t0 === null) t0 = t;
+                        var p = Math.min(1, (t - t0) / dur),
+                            e = 1 - Math.pow(1 - p, 3);
+                        el.textContent = fmt(to * e, dec);
+                        if (p < 1) requestAnimationFrame(tick);
+                    }
+                    requestAnimationFrame(tick);
+                }
+
+                /* Reveal sections and cards once as they scroll in. Without IntersectionObserver, show everything. */
+                var els = [].slice.call(document.querySelectorAll('.reveal'));
                 if (!('IntersectionObserver' in window)) {
                     els.forEach(function (e) {
                         e.classList.add('visible');
                     });
-                    return;
-                }
-                var io = new IntersectionObserver(
-                    function (entries) {
-                        entries.forEach(function (en) {
-                            if (en.isIntersecting) {
-                                en.target.classList.add('visible');
-                                io.unobserve(en.target);
-                            }
+                } else {
+                    if (!reduce)
+                        counts.forEach(function (el) {
+                            if (parseFloat(el.dataset.to) !== 0) el.textContent = fmt(0, parseInt(el.dataset.dec, 10));
                         });
-                    },
-                    { threshold: 0.08 },
-                );
-                els.forEach(function (e) {
-                    io.observe(e);
-                });
+                    var io = new IntersectionObserver(
+                        function (entries) {
+                            entries.forEach(function (en) {
+                                if (!en.isIntersecting) return;
+                                en.target.classList.add('visible');
+                                if (en.target.classList.contains('readout'))
+                                    [].forEach.call(en.target.querySelectorAll('.count'), run);
+                                io.unobserve(en.target);
+                            });
+                        },
+                        { threshold: 0.12 },
+                    );
+                    els.forEach(function (e) {
+                        io.observe(e);
+                    });
+                }
+
+                /* The demo loops while it is on screen and rests when it is not. Reduced motion gets controls instead of autoplay. */
+                var v = document.getElementById('demo-video');
+                if (v) {
+                    if (reduce) {
+                        v.removeAttribute('autoplay');
+                        v.setAttribute('controls', '');
+                        v.pause();
+                    } else if ('IntersectionObserver' in window) {
+                        new IntersectionObserver(
+                            function (es) {
+                                es.forEach(function (e) {
+                                    if (e.isIntersecting) {
+                                        var p = v.play();
+                                        if (p && p.catch) p.catch(function () {});
+                                    } else v.pause();
+                                });
+                            },
+                            { threshold: 0.25 },
+                        ).observe(v);
+                    }
+                }
             })();
         </script>
         <noscript
             ><style>
-                .fade {
+                .reveal {
                     opacity: 1 !important;
                     transform: none !important;
-                }
-                .readout .bar b {
-                    width: var(--w);
                 }
                 .flow li .seg::after {
                     transform: none;

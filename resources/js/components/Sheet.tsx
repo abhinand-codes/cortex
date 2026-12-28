@@ -1,3 +1,5 @@
+import { X } from 'lucide-react';
+import Icon from '@/components/Icon';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 interface Props {
@@ -52,9 +54,10 @@ export default function Sheet({ open, title, onClose, children }: Props) {
                         ref={close}
                         type="button"
                         onClick={onClose}
-                        className="px-2 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-2 hover:text-ink"
+                        className="inline-flex rounded-sm p-1.5 text-ink-2 hover:text-ink"
                     >
-                        Close
+                        <Icon icon={X} />
+                        <span className="sr-only">Close</span>
                     </button>
                 </div>
 

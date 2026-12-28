@@ -1,3 +1,5 @@
+import { TriangleAlert } from 'lucide-react';
+import Icon from '@/components/Icon';
 import type { StatusState } from '@/hooks/useStatus';
 
 interface Problem {
@@ -52,7 +54,10 @@ export default function EngineBanner({ problem }: { problem: Problem }) {
             role="alert"
             className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-bad/50 bg-bad-wash px-4 py-2 text-[13px] text-ink sm:px-6"
         >
-            <strong className="font-semibold text-bad">{problem.title}</strong>
+            <strong className="inline-flex items-center gap-2 font-semibold text-bad">
+                <Icon icon={TriangleAlert} />
+                {problem.title}
+            </strong>
             <span className="text-ink-2">{problem.detail}</span>
             {problem.command && (
                 <code className="rounded-sm border border-bad/40 bg-sheet px-1.5 py-0.5 font-mono text-[12.5px] text-ink">

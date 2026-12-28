@@ -57,6 +57,7 @@
 
 @theme inline {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
     --color-paper: var(--paper);
@@ -112,6 +113,23 @@
         cursor: pointer;
     }
 
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+    }
+
+    /* Every interactive element answers a hover: colour and border ease in over 200ms. */
+    button,
+    a {
+        transition:
+            color 200ms ease-out,
+            background-color 200ms ease-out,
+            border-color 200ms ease-out,
+            transform 200ms ease-out,
+            opacity 200ms ease-out;
+    }
+
     button {
         border-radius: var(--radius-sm);
     }
@@ -164,6 +182,11 @@
     .skeleton {
         background: var(--rule);
         animation: gauge-pulse 1.4s ease-in-out infinite;
+    }
+
+    /* Primary actions lift a pixel on hover. */
+    .btn-lift:not(:disabled):hover {
+        transform: translateY(-1px);
     }
 
     .scroll-quiet {
